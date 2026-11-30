@@ -553,8 +553,8 @@ def register(
                 # the hub's invoice nonce (forwarded) names the authorization that pays.
                 require_nonce=bound_to,
             )
-        except PaymentError as exc:
-            return "", _compute_unpaid(capability_id, str(exc))
+        except PaymentError:
+            return "", _compute_unpaid(capability_id, "payment verification failed")
         except httpx.HTTPError:
             raise HTTPException(status_code=503, detail="payment verifier unavailable") from None
         # One claim per payment: an authorization is its own payment (a bundle of them in
@@ -818,9 +818,12 @@ def register(
             raise HTTPException(status_code=502, detail="tenant unreachable") from exc
         except (httpx.HTTPError, ValueError) as exc:
             if not claim:
-                detail = "tenant unreachable" if isinstance(exc, httpx.HTTPError) else "invalid tenant response"
-                if isinstance(exc, MalformedTenantResponse) and str(exc):
-                    detail = str(exc)
+                if isinstance(exc, MalformedTenantResponse):
+                    detail = "invalid tenant response"
+                elif isinstance(exc, httpx.HTTPError):
+                    detail = "tenant unreachable"
+                else:
+                    detail = "invalid tenant response"
                 raise HTTPException(status_code=502, detail=detail) from exc
             await run_in_threadpool(
                 store.finish_payment_delivery, claim.nonce, claim.tx_hash, claim.request_key,

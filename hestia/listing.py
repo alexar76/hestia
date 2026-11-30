@@ -91,7 +91,22 @@ _MULTI = (("rn", "m"), ("vv", "w"), ("cl", "d"))
 _LOOKALIKE_SCRIPTS = {"LATIN", "CYRILLIC", "GREEK", "ARMENIAN", "CHEROKEE", "LISU", "COPTIC"}
 # A trailing version, glued or separated: merkle.proof.v2, merkle-proof2, merkleproofv2.
 _VERSION_PART = re.compile(r"v?\d+")
-_GLUED_VERSION = re.compile(r"(?<=[a-z])v?\d+$")
+
+
+def _strip_glued_version(joined: str) -> str:
+    """Drop a trailing ``v?\\d+`` when a letter precedes it — linear scan (CodeQL py/polynomial-redos)."""
+    if not joined:
+        return joined
+    i = len(joined)
+    while i > 0 and joined[i - 1].isdigit():
+        i -= 1
+    if i == len(joined):
+        return joined
+    if i > 0 and joined[i - 1] == "v":
+        i -= 1
+    if i == 0 or not ("a" <= joined[i - 1] <= "z"):
+        return joined
+    return joined[:i]
 
 
 def skeleton(text: str) -> str:
@@ -120,7 +135,7 @@ def family_key(capability_id: str) -> str:
     while len(parts) > 1 and _VERSION_PART.fullmatch(parts[-1]):
         parts.pop()
     joined = "".join(parts)
-    trimmed = _GLUED_VERSION.sub("", joined)
+    trimmed = _strip_glued_version(joined)
     return skeleton(trimmed if len(trimmed) >= 3 else joined)
 
 
