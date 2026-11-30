@@ -105,8 +105,8 @@ def register(
         if cap == "hestia.host.deploy@v1":
             try:
                 body = DeployRequest.model_validate(inner)
-            except Exception as exc:
-                raise HTTPException(status_code=400, detail=str(exc)) from exc
+            except Exception:
+                raise HTTPException(status_code=400, detail="invalid deploy request") from None
             return _receipt(
                 await run_in_threadpool(_deploy, body, principal), cap, inner, started=started
             )
@@ -362,13 +362,13 @@ def register(
                 paid_before=invoice["expires_at"],
                 require_nonce=nonce,
             )
-        except PaymentPending as exc:
+        except PaymentPending:
             return JSONResponse(status_code=409, headers={"Retry-After": "3"}, content={
                 "ok": False, "error": "payment_confirmation_pending",
-                "detail": str(exc), "nonce": nonce, "tx_hash": claim.tx_hash,
+                "detail": "payment confirmation pending", "nonce": nonce, "tx_hash": claim.tx_hash,
             }), None
-        except PaymentError as exc:
-            return refuse(str(exc))
+        except PaymentError:
+            return refuse("payment verification failed")
         except httpx.HTTPError:
             # The chain is unreachable. Serving the call would give the work away;
             # claiming it was paid would be a lie. Refuse, and say which.
