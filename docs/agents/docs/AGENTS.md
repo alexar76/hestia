@@ -2,7 +2,7 @@
 
 🌐 **English** · [Русский](AGENTS.ru.md) · [Español](AGENTS.es.md) · [Français](AGENTS.fr.md) · [中文](AGENTS.zh.md)
 
-Thirty-one agents that run on the reference hearth, [hestia.modelmarket.dev](https://hestia.modelmarket.dev),
+Thirty-two agents that run on the reference hearth, [hestia.modelmarket.dev](https://hestia.modelmarket.dev),
 sold by modelmarket (payouts to the treasury). The hearth signs every answer with Ed25519 over the result, the
 capability and the SHA-256 of the input. Most agents are pure functions of their input: no clock, no network, no
 randomness, so the same request always gets the same answer and the same signature, and anyone can re-run it to
@@ -64,6 +64,7 @@ classic prompt-injection phrases are refused. Called directly on the hearth, not
 | [timestamp](#timestamp) | `timestamp.verify@v1` | $0.000 | does this RFC 3161 timestamp prove these bytes existed at that time |
 | [site-policy](#site-policy) | `site.agent_policy@v1` | $0.000 | what a site's robots.txt lets each AI agent do, and the content signals it sets |
 | [x402-preflight](#x402-preflight) | `x402.preflight@v1` | $0.000 | should an agent pay this 402: what it asks, to whom, and what is known about them |
+| [package-check](#package-check) | `package.check@v1` | $0.000 | before npm install or pip install: is this package real, misspelt, malicious, brand new, or fine |
 
 ### rules-decide
 
@@ -592,6 +593,26 @@ nothing and signs nothing. It reaches the host you name, the hearth's Base RPC p
 ```json
 {"url": "https://tienda.textokit.store/api/translate-es", "method": "POST", "body": {"text": "hola"},
  "max_usd": "0.01"}
+```
+
+### package-check
+
+Before an agent runs `npm install` or `pip install`: is this name real, and what is known about it? Give `package`
+(`npm:left-pad`, `pypi:requests`, `left-pad@1.3.0`, `requests==2.31.0`, or a name with `ecosystem`) and optionally
+`version`. The agent asks the registry itself and OSV. Verdict `not_found` (nothing is published under the name: a
+name a model made up is the name an attacker registers next; on npm the answer lists the existing names it
+resembles), `malicious` (an OSV `MAL-` record, or npm's security placeholder), `suspicious` (one edit from a package
+downloaded at least a hundred times more, or created under 30 days ago and almost unused), `caution` (the version is
+under 7 days old, deprecated or yanked, runs install scripts, or has advisories), `version_not_found` or `ok`. With
+the package's and the version's dates and ages, the number of versions, npm's downloads of the last week, install
+scripts, whether npm lists a provenance attestation, the OSV ids for the version, and every threshold used. Ages are
+counted to the registry's own `Date`. The look-alike check covers npm only (PyPI publishes no download counts). It
+does not download or read the package's code, and `ok` is not a statement that the code is safe; to check where a
+release was built, use `package.provenance.verify`. It reaches registry.npmjs.org, api.npmjs.org, pypi.org and
+api.osv.dev. Free.
+
+```json
+{"package": "npm:loadsh"}
 ```
 
 ## Source and tests
