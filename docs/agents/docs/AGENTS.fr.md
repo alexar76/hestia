@@ -461,7 +461,7 @@ L'analyse statique des définitions d'outils MCP de WARDEN, en contrôle appelab
 (le tableau de `tools/list`, ou l'objet résultat entier qui le contient) et, si vous voulez,
 `block_at`. Chaque nom, description, schéma d'entrée et de sortie, annotation et champ
 d'extension est confronté aux règles de WARDEN (jeu 25) : instructions injectées, charges cachées
-ou encodées, noms sosies, indices d'exfiltration. Depuis WARDEN 0.35.0, il signale aussi un `readOnlyHint: true` ou
+ou encodées, noms sosies, indices d'exfiltration. L'ensemble livré est WARDEN 0.42.0. Il signale aussi un `readOnlyHint: true` ou
 `destructiveHint: false` que la description même de l'outil contredit (« Deletes the file », « This
 replaces the current labels »), en `TOOL_HINT_CONTRADICTS_DESCRIPTION`, indicatif, comme le fait
 `warden scan`. La réponse est `allow` ou `block`, chaque

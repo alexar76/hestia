@@ -444,7 +444,7 @@ WARDEN's static scan of MCP tool definitions as a callable check. Send `tools` (
 `tools/list` array, or the whole result object that holds it) and optionally `block_at`. Every
 name, description, input and output schema, annotation and extension field is checked against
 WARDEN's rules (ruleset 25): injected instructions, hidden or encoded payloads, look-alike names,
-exfiltration hints. Since WARDEN 0.35.0 it also marks a `readOnlyHint: true` or
+exfiltration hints. The bundle is WARDEN 0.42.0. It also marks a `readOnlyHint: true` or
 `destructiveHint: false` that the tool's own description contradicts ("Deletes the file", "This
 replaces the current labels"), as `TOOL_HINT_CONTRADICTS_DESCRIPTION`, advisory, as `warden scan`
 does. The answer is `allow` or `block`, each finding with its tool, code and
