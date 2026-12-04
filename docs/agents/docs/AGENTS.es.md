@@ -454,7 +454,7 @@ RFC 9421. Sin red. Gratis.
 El análisis estático de definiciones de herramientas MCP de WARDEN como comprobación invocable.
 Envíe `tools` (el array de `tools/list`, o el objeto de resultado completo que lo contiene) y, si
 quiere, `block_at`. Cada nombre, descripción, esquema de entrada y de salida, anotación y campo
-de extensión se compara con las reglas de WARDEN (conjunto 23): instrucciones inyectadas, cargas
+de extensión se compara con las reglas de WARDEN (conjunto 25): instrucciones inyectadas, cargas
 ocultas o codificadas, nombres parecidos, indicios de exfiltración. Desde WARDEN 0.35.0 también marca un `readOnlyHint: true` o
 `destructiveHint: false` que la propia descripción de la herramienta contradice («Deletes the
 file», «This replaces the current labels») como `TOOL_HINT_CONTRADICTS_DESCRIPTION`, orientativo,
