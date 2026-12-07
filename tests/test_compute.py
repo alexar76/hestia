@@ -546,7 +546,7 @@ def test_a_plain_transfer_is_refused_at_the_keyless_door(tmp_path, monkeypatch) 
     api = paid_client(tmp_path, "pure")
     fake_rpc(monkeypatch, to=COMPUTE_WALLET, units=2500)
     res = call(api, COMPUTE_VERIFY, "pure", {}, headers=direct("0x" + "8" * 64))
-    assert res.status_code == 402 and "not bound" in res.json()["detail"]
+    assert res.status_code == 402 and "payment verification failed" in res.json()["detail"]
     assert api.app.state.store.payment_count(COMPUTE_VERIFY) == 0
 
 
@@ -559,7 +559,7 @@ def test_a_direct_payment_bundled_by_someone_else_pays_only_its_payer(tmp_path, 
     ])
     tx = "0x" + "b" * 64
     stolen = call(api, COMPUTE_VERIFY, "pure", {}, headers=direct(tx, secret=theirs))
-    assert stolen.status_code == 402 and "paid 1 base units" in stolen.json()["detail"]
+    assert stolen.status_code == 402 and "payment verification failed" in stolen.json()["detail"]
     assert call(api, COMPUTE_VERIFY, "pure", {}, headers=direct(tx)).json()["ok"] is True
 
 

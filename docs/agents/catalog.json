@@ -2028,7 +2028,7 @@
      }
     }
    },
-   "handler_sha256": "b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76",
+   "handler_sha256": "d109eb381d6fc1b20b009a697c3e08e978130a62c762526d24b80fdcb78ca8bf",
    "handler_bytes": 28422,
    "source_file": "src/package-check.py",
    "tests": [

@@ -410,7 +410,7 @@ def test_an_oversized_tenant_response_is_refused(tmp_path) -> None:
     api.post("/v1/tenants", json=deploy_payload("big", big), headers=auth(api))
     res = api.post("/t/big/invoke", json={})
     assert res.status_code == 502
-    assert "too large" in res.json()["detail"]
+    assert "invalid tenant response" in res.json()["detail"]
 
 
 def test_a_normal_response_is_under_the_cap(tmp_path) -> None:
@@ -631,7 +631,7 @@ def test_an_unrelated_transfer_to_the_shared_payout_buys_nothing(tmp_path, monke
         headers={"X-Payment": "0x" + "a" * 64, "X-Payment-Nonce": nonce, "X-Payment-Secret": q["payment_secret"]},
     )
     assert res.status_code == 402
-    assert "not bound to this call" in res.json()["detail"]
+    assert "payment verification failed" in res.json()["detail"]
     assert api.app.state.store.payment_count("paid") == 0
 
 
@@ -663,7 +663,7 @@ def test_an_authorization_for_a_different_nonce_is_refused(tmp_path, monkeypatch
         headers={"X-Payment": "0x" + "d" * 64, "X-Payment-Nonce": mine, "X-Payment-Secret": q["payment_secret"]},
     )
     assert res.status_code == 402
-    assert "not bound to this call" in res.json()["detail"]
+    assert "payment verification failed" in res.json()["detail"]
 
 
 def test_a_nonce_buys_exactly_one_call(tmp_path, monkeypatch) -> None:
@@ -735,7 +735,7 @@ def test_an_expired_nonce_is_refused(tmp_path, monkeypatch) -> None:
         headers={"X-Payment": "0x" + "3" * 64, "X-Payment-Nonce": nonce, "X-Payment-Secret": q["payment_secret"]},
     )
     assert res.status_code == 402
-    assert "expired" in res.json()["detail"]
+    assert "payment verification failed" in res.json()["detail"]
 
 
 @pytest.mark.parametrize("price", [0.001, 0.009, 0.0])
@@ -1066,7 +1066,7 @@ def test_a_buyers_authorization_bundled_by_someone_else_pays_only_the_buyer(tmp_
     tx = "0x" + "3" * 64
     stolen = api.post("/t/paid/invoke", json={},
                       headers={"X-Payment": tx, "X-Payment-Secret": attacker["payment_secret"]})
-    assert stolen.status_code == 402 and "paid 1 base units" in stolen.json()["detail"]
+    assert stolen.status_code == 402 and "payment verification failed" in stolen.json()["detail"]
     served = api.post("/t/paid/invoke", json={},
                       headers={"X-Payment": tx, "X-Payment-Secret": buyer["payment_secret"]})
     assert served.status_code == 200, served.text
