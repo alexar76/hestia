@@ -87,3 +87,8 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# The published agent source is pinned by its sha256 (handler_sha256 in the manifest, served
+# as-is): removing the unused `import json` would change the digest of a live handler.
+"docs/agents/src/package-check.py" = ["F401"]
