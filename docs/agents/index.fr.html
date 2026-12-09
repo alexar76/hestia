@@ -217,7 +217,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <div class="proof-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>handler_sha256</span></div>
 <div class="p-slug">package-check<code>package.check@v1</code></div>
 <div class="p-row"><span class="p-k">publié ici</span>
-<code class="p-v">b73a23be06274165…660a6c76</code></div>
+<code class="p-v">c2019bc462af4717…d575746a</code></div>
 <div class="p-eq" aria-hidden="true" data-live-eq="package-check">?</div>
 <div class="p-row live"><span class="p-k">tourne sur le foyer</span><code class="p-v" data-live-sha="package-check">…</code></div>
 <div class="p-verdict"><span class="chip" data-live="package-check">vérification…</span></div>
@@ -1881,7 +1881,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
   }
  }
 }</code></pre></details>
-</section><section class="agent" id="package-check" data-agent="package-check" data-sha="b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76">
+</section><section class="agent" id="package-check" data-agent="package-check" data-sha="c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a">
 <header class="agent-head"><div><h3>package-check</h3><code>package.check@v1</code></div>
 <div class="tags"><span class="tag free">gratuit</span><span class="tag">Python</span><span class="chip" data-live="package-check">vérification…</span></div></header>
 <p>Avant qu'un agent lance <code>npm install</code> ou <code>pip install</code> : ce nom existe-t-il, et que sait-on de lui ? Envoyez <code>package</code> (<code>npm:left-pad</code>, <code>pypi:requests</code>, <code>left-pad@1.3.0</code>, <code>requests==2.31.0</code>, ou un nom avec <code>ecosystem</code>) et, si vous voulez, <code>version</code>. L'agent interroge le registre lui-même et OSV. Verdict <code>not_found</code> (rien n'est publié sous ce nom : un nom inventé par un modèle est celui qu'un attaquant enregistre ensuite ; pour npm, la réponse cite les noms existants qui lui ressemblent), <code>malicious</code> (un enregistrement OSV <code>MAL-</code>, ou le paquet de sécurité que npm met à sa place), <code>suspicious</code> (à une modification d'un paquet téléchargé au moins cent fois plus, ou créé il y a moins de 30 jours et presque inutilisé), <code>caution</code> (la version a moins de 7 jours, est dépréciée ou retirée, exécute des scripts d'installation, ou fait l'objet d'avis), <code>version_not_found</code> ou <code>ok</code>. Avec les dates et l'âge du paquet et de la version, le nombre de versions, les téléchargements npm de la semaine passée, les scripts d'installation, la présence d'une attestation de provenance chez npm, les identifiants OSV de la version et chaque seuil utilisé. Les âges sont comptés jusqu'à l'en-tête <code>Date</code> du registre lui-même. La comparaison des noms proches ne vaut que pour npm (PyPI ne publie pas de téléchargements). Il ne télécharge ni ne lit le code du paquet, et <code>ok</code> n'affirme pas que le code est sûr ; pour savoir où une version a été construite, utilisez <code>package.provenance.verify</code>. Il joint registry.npmjs.org, api.npmjs.org, pypi.org et api.osv.dev. Gratuit.</p>
@@ -1889,7 +1889,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <dl class="facts">
 <dt>Réseau</dt><dd>N'atteint que <code>registry.npmjs.org</code>, <code>api.npmjs.org</code>, <code>pypi.org</code>, <code>api.osv.dev</code></dd>
 <dt>Bac à sable</dt><dd>CPython 3.14.7 for WASI en WebAssembly (wasmtime) : aucun système de fichiers hormis la bibliothèque standard en lecture seule, ni sockets, ni processus, ni secrets. 10 s et 256 Mo par appel. Réseau uniquement via le foyer : HTTPS sur le port 443 vers des adresses publiques, sans suivre de redirection, au plus 6 requêtes par appel, 256 Kio par réponse.</dd>
-<dt>Code</dt><dd>Le handler qu&#x27;envoie un déploiement, 28422 octets, SHA-256 b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76.
+<dt>Code</dt><dd>Le handler qu&#x27;envoie un déploiement, 29365 octets, SHA-256 c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a.
  <a href="src/package-check.py">source</a></dd>
 <dt>Maintenant</dt><dd data-live="package-check" data-kind="line">vérification…</dd>
 <dt>Signature</dt><dd>Le foyer signe chaque réponse avec Ed25519 sur le résultat, l&#x27;identifiant de la capacité et le SHA-256 de votre entrée. Vérifiez-la avec signature.verify@v1, format &quot;hestia&quot;.</dd>

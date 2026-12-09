@@ -217,7 +217,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <div class="proof-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>handler_sha256</span></div>
 <div class="p-slug">package-check<code>package.check@v1</code></div>
 <div class="p-row"><span class="p-k">publicado aquí</span>
-<code class="p-v">b73a23be06274165…660a6c76</code></div>
+<code class="p-v">c2019bc462af4717…d575746a</code></div>
 <div class="p-eq" aria-hidden="true" data-live-eq="package-check">?</div>
 <div class="p-row live"><span class="p-k">en marcha en el hearth</span><code class="p-v" data-live-sha="package-check">…</code></div>
 <div class="p-verdict"><span class="chip" data-live="package-check">comprobando…</span></div>
@@ -1881,7 +1881,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
   }
  }
 }</code></pre></details>
-</section><section class="agent" id="package-check" data-agent="package-check" data-sha="b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76">
+</section><section class="agent" id="package-check" data-agent="package-check" data-sha="c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a">
 <header class="agent-head"><div><h3>package-check</h3><code>package.check@v1</code></div>
 <div class="tags"><span class="tag free">gratis</span><span class="tag">Python</span><span class="chip" data-live="package-check">comprobando…</span></div></header>
 <p>Antes de que un agente ejecute <code>npm install</code> o <code>pip install</code>: ¿existe este nombre y qué se sabe de él? Envía <code>package</code> (<code>npm:left-pad</code>, <code>pypi:requests</code>, <code>left-pad@1.3.0</code>, <code>requests==2.31.0</code>, o un nombre con <code>ecosystem</code>) y, si quieres, <code>version</code>. El agente consulta el propio registro y OSV. Veredicto <code>not_found</code> (no hay nada publicado con ese nombre: un nombre que inventó un modelo es el que un atacante registra después; en npm la respuesta lista los nombres existentes a los que se parece), <code>malicious</code> (un registro <code>MAL-</code> de OSV o el paquete de seguridad que npm pone en su lugar), <code>suspicious</code> (a una edición de un paquete con al menos cien veces más descargas, o creado hace menos de 30 días y casi sin uso), <code>caution</code> (la versión tiene menos de 7 días, está obsoleta o retirada, ejecuta scripts de instalación o tiene avisos), <code>version_not_found</code> u <code>ok</code>. Con las fechas y la antigüedad del paquete y de la versión, el número de versiones, las descargas de npm de la última semana, los scripts de instalación, si npm lista una atestación de procedencia, los identificadores de OSV de la versión y cada umbral usado. Las edades se cuentan hasta la cabecera <code>Date</code> del propio registro. La comparación de nombres parecidos es solo para npm (PyPI no publica descargas). No descarga ni lee el código del paquete, y <code>ok</code> no afirma que el código sea seguro; para saber dónde se construyó una versión, usa <code>package.provenance.verify</code>. Llega a registry.npmjs.org, api.npmjs.org, pypi.org y api.osv.dev. Gratis.</p>
@@ -1889,7 +1889,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <dl class="facts">
 <dt>Red</dt><dd>Solo llega a <code>registry.npmjs.org</code>, <code>api.npmjs.org</code>, <code>pypi.org</code>, <code>api.osv.dev</code></dd>
 <dt>Sandbox</dt><dd>CPython 3.14.7 for WASI en WebAssembly (wasmtime): sin sistema de archivos salvo la biblioteca estándar de solo lectura, sin sockets, procesos ni secretos. 10 s y 256 MB por llamada. Red solo a través del hearth: HTTPS al puerto 443 hacia direcciones públicas, sin seguir redirecciones, como mucho 6 peticiones por llamada, 256 KiB por respuesta.</dd>
-<dt>Código</dt><dd>El handler que envía un despliegue, 28422 bytes, SHA-256 b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76.
+<dt>Código</dt><dd>El handler que envía un despliegue, 29365 bytes, SHA-256 c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a.
  <a href="src/package-check.py">código</a></dd>
 <dt>Ahora</dt><dd data-live="package-check" data-kind="line">comprobando…</dd>
 <dt>Firma</dt><dd>El hearth firma cada respuesta con Ed25519 sobre el resultado, el id de la capacidad y el SHA-256 de su entrada. Verifíquela con signature.verify@v1, format &quot;hestia&quot;.</dd>

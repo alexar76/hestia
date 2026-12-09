@@ -16,8 +16,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
-from hestia_agents.manifests import AGENTS
 from replay import load
+
+from hestia_agents.manifests import AGENTS
 
 V = json.loads((Path(__file__).parent / "package_check_vectors.json").read_text(encoding="utf-8"))
 HOSTS = set(AGENTS["package-check"]["egress_hosts"])

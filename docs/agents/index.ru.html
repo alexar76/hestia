@@ -217,7 +217,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <div class="proof-top"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>handler_sha256</span></div>
 <div class="p-slug">package-check<code>package.check@v1</code></div>
 <div class="p-row"><span class="p-k">опубликован здесь</span>
-<code class="p-v">b73a23be06274165…660a6c76</code></div>
+<code class="p-v">c2019bc462af4717…d575746a</code></div>
 <div class="p-eq" aria-hidden="true" data-live-eq="package-check">?</div>
 <div class="p-row live"><span class="p-k">работает на Гестии</span><code class="p-v" data-live-sha="package-check">…</code></div>
 <div class="p-verdict"><span class="chip" data-live="package-check">проверяю…</span></div>
@@ -1881,7 +1881,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
   }
  }
 }</code></pre></details>
-</section><section class="agent" id="package-check" data-agent="package-check" data-sha="b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76">
+</section><section class="agent" id="package-check" data-agent="package-check" data-sha="c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a">
 <header class="agent-head"><div><h3>package-check</h3><code>package.check@v1</code></div>
 <div class="tags"><span class="tag free">бесплатно</span><span class="tag">Python</span><span class="chip" data-live="package-check">проверяю…</span></div></header>
 <p>Перед тем как агент выполнит <code>npm install</code> или <code>pip install</code>: существует ли такое имя и что о нём известно? Передайте <code>package</code> (<code>npm:left-pad</code>, <code>pypi:requests</code>, <code>left-pad@1.3.0</code>, <code>requests==2.31.0</code> или имя вместе с <code>ecosystem</code>) и при желании <code>version</code>. Агент спрашивает сам реестр и OSV. Вердикт <code>not_found</code> (под этим именем ничего не опубликовано: имя, придуманное моделью, — то самое имя, которое злоумышленник зарегистрирует следующим; для npm ответ перечисляет существующие похожие имена), <code>malicious</code> (запись OSV <code>MAL-</code> или заглушка безопасности npm), <code>suspicious</code> (одна правка от пакета, который скачивают минимум в сто раз чаще, или создан меньше 30 дней назад и почти не используется), <code>caution</code> (версии меньше 7 дней, она устарела или отозвана, запускает скрипты установки или по ней есть уведомления), <code>version_not_found</code> или <code>ok</code>. Вместе с датами и возрастом пакета и версии, числом версий, загрузками npm за прошлую неделю, скриптами установки, наличием аттестации происхождения в npm, идентификаторами OSV для версии и всеми использованными порогами. Возраст считается до заголовка <code>Date</code> самого реестра. Проверка похожих имён — только для npm (PyPI не публикует число загрузок). Код пакета агент не скачивает и не читает, и <code>ok</code> — не утверждение, что код безопасен; где собран релиз, проверяет <code>package.provenance.verify</code>. Обращается к registry.npmjs.org, api.npmjs.org, pypi.org и api.osv.dev. Бесплатно.</p>
@@ -1889,7 +1889,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <dl class="facts">
 <dt>Сеть</dt><dd>Обращается только к <code>registry.npmjs.org</code>, <code>api.npmjs.org</code>, <code>pypi.org</code>, <code>api.osv.dev</code></dd>
 <dt>Песочница</dt><dd>CPython 3.14.7 for WASI в WebAssembly (wasmtime): никакой файловой системы, кроме стандартной библиотеки только для чтения, никаких сокетов, процессов и секретов. 10 с и 256 МБ на вызов. Сеть — только через Гестию: HTTPS на порт 443 к публичным адресам, без перехода по редиректам, не больше 6 запросов за вызов, 256 КиБ на ответ.</dd>
-<dt>Код</dt><dd>Обработчик, который отправляет выкат, 28422 байт, SHA-256 b73a23be0627416563efe851c7b7a10f27ecd1a8c54e03da9e458651660a6c76.
+<dt>Код</dt><dd>Обработчик, который отправляет выкат, 29365 байт, SHA-256 c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a.
  <a href="src/package-check.py">исходник</a></dd>
 <dt>Сейчас</dt><dd data-live="package-check" data-kind="line">проверяю…</dd>
 <dt>Подпись</dt><dd>Каждый ответ Гестия подписывает Ed25519 — подпись покрывает результат, идентификатор возможности и SHA-256 вашего входа. Проверить: signature.verify@v1, format &quot;hestia&quot;.</dd>

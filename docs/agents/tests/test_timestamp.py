@@ -16,8 +16,9 @@ import json
 from pathlib import Path
 
 import pytest
-from hestia_agents.manifests import AGENTS, deploy_body
 from replay import load
+
+from hestia_agents.manifests import AGENTS, deploy_body
 
 F = json.loads((Path(__file__).parent / "timestamp_fixtures.json").read_text(encoding="utf-8"))
 SLUG = "timestamp"

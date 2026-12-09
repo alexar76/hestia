@@ -20,8 +20,9 @@ import json
 from pathlib import Path
 
 import pytest
-from hestia_agents.manifests import AGENTS, deploy_body
 from replay import load
+
+from hestia_agents.manifests import AGENTS, deploy_body
 
 V = json.loads((Path(__file__).parent / "x402_seller_vectors.json").read_text(encoding="utf-8"))
 SLUG = "x402-seller"
