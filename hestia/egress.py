@@ -32,12 +32,14 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import logging
+import os
 import re
 import socket
 import threading
 import time
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Awaitable, Callable
 from urllib.parse import urlsplit, urlunsplit
 
@@ -50,6 +52,10 @@ MAX_ROUNDS = 6
 MAX_REQUEST_BODY = 64 * 1024
 MAX_RESPONSE_BYTES = 256 * 1024
 REQUEST_TIMEOUT_S = 5.0
+DYNAMIS_HELPERS = {
+    "dynamis-check": "https://dynamis.modelmarket.dev/v1/internal/hestia/check",
+    "market-translate": "https://dynamis.modelmarket.dev/v1/internal/hestia/translate",
+}
 DEFAULT_PER_MINUTE = 60
 # All agents together. A key admits itself for free, so a per-agent budget alone does not bound
 # what the hearth's address sends: ten keys are ten agents.
@@ -289,6 +295,10 @@ class Egress:
         self._resolve = resolve or _system_resolve
         self._transport = transport
         self.user_agent = user_agent
+        token_path = os.environ.get("HESTIA_DYNAMIS_TOKEN_FILE")
+        self._dynamis_token = Path(token_path).read_text(encoding="ascii").strip() if token_path else ""
+        if token_path and not re.fullmatch(r"[a-f0-9]{64}", self._dynamis_token):
+            raise ValueError("HESTIA_DYNAMIS_TOKEN_FILE must contain a 64-digit hex token")
 
     async def _address(self, host: str) -> str:
         try:
@@ -351,10 +361,16 @@ class Egress:
         target = urlunsplit(("https", literal, parts.path, parts.query, ""))
         headers = {**request.headers, "host": request.host, "user-agent": self.user_agent,
                    "accept-encoding": "identity"}
+        timeout = REQUEST_TIMEOUT_S
+        if (self._dynamis_token and request.method == "POST"
+                and request.url == DYNAMIS_HELPERS.get(slug)):
+            # Only these two operator tenants get the bounded inference allowance.
+            headers["x-dynamis-hestia-token"] = self._dynamis_token
+            timeout = 15.0
         started = time.perf_counter()
         status, size = 0, 0
         try:
-            async with httpx.AsyncClient(transport=self._transport, timeout=REQUEST_TIMEOUT_S,
+            async with httpx.AsyncClient(transport=self._transport, timeout=timeout,
                                          follow_redirects=False, trust_env=False) as client:
                 async with client.stream(
                     request.method, target, headers=headers,

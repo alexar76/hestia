@@ -91,6 +91,33 @@ def _egress(resolve, handler, per_minute=60):
     return Egress(per_minute=per_minute, resolve=resolve, transport=httpx.MockTransport(handler))
 
 
+def test_dynamis_token_is_added_only_to_the_scoped_operator_request(monkeypatch, tmp_path):
+    path = tmp_path / "token"
+    path.write_text("a" * 64, encoding="ascii")
+    monkeypatch.setenv("HESTIA_DYNAMIS_TOKEN_FILE", str(path))
+    seen = []
+
+    def upstream(request):
+        seen.append((request.headers.get("x-dynamis-hestia-token"),
+                     request.extensions["timeout"]["read"]))
+        return httpx.Response(200, json={})
+
+    host = "dynamis.modelmarket.dev"
+    egress = _egress(lambda _: [PUBLIC], upstream)
+    for slug, method, url in [
+        ("dynamis-check", "POST", "/v1/internal/hestia/check"),
+        ("dynamis-check", "POST", "/v1/internal/hestia/check?a=1"),
+        ("market-translate", "POST", "/v1/internal/hestia/check"),
+        ("another-agent", "POST", "/v1/internal/hestia/check"),
+        ("dynamis-check", "GET", "/v1/internal/hestia/check"),
+        ("market-translate", "POST", "/v1/internal/hestia/translate"),
+    ]:
+        req = EgressRequest.parse({"url": f"https://{host}{url}", "method": method,
+                                  "headers": {"X-Dynamis-Hestia-Token": "cannot-be-forged"}}, [host])
+        run(egress.fetch(slug, req))
+    assert seen == [("a" * 64, 15.0), (None, 5.0), (None, 5.0), (None, 5.0), (None, 5.0), ("a" * 64, 15.0)]
+
+
 def test_a_name_that_resolves_to_a_private_address_is_refused():
     egress = _egress(lambda h: ["10.1.2.3"], lambda r: httpx.Response(200))
     with pytest.raises(EgressRefused, match="non-public"):

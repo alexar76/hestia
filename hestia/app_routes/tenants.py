@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 from hestia.config import Settings
+from hestia.egress import DYNAMIS_HELPERS
 from hestia.hub import AnnounceError
 from hestia.hub import announce as hub_announce
 from hestia.listing import HELD, LISTED
@@ -104,6 +105,8 @@ def register(
 
     def _admit_owner_deploy(body: DeployRequest, principal: Principal) -> DeployRequest:
         """An owner deploys as itself, onto its own or a free slug, within its quota."""
+        if body.slug in DYNAMIS_HELPERS:
+            raise HTTPException(status_code=403, detail="this slug is reserved for an operator helper")
         try:
             declared = canonical_owner_key(body.owner_pubkey)
         except OwnerProofError as exc:
