@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 # No docker CLI. A shell in this image must not drive the host engine.
-COPY pyproject.toml README.md LICENSE ./
+COPY pyproject.toml README.md LICENSE constraints.txt ./
 COPY hestia ./hestia
 COPY console ./console
 COPY docs/landing ./docs/landing
@@ -9,7 +9,7 @@ COPY docs/landing ./docs/landing
 COPY docs/agents ./docs/agents
 COPY scripts/fetch_python_wasi.py ./scripts/fetch_python_wasi.py
 COPY scripts/fetch_qjs_wasi.py ./scripts/fetch_qjs_wasi.py
-RUN pip install --no-cache-dir ".[postgres,pqc,wasm]"
+RUN pip install --no-cache-dir --constraint constraints.txt ".[postgres,pqc,wasm]"
 # CPython for WASI (pinned by SHA-256): what the sandbox runner executes handlers in.
 RUN python scripts/fetch_python_wasi.py /opt/python-wasi
 # QuickJS-ng for WASI (pinned by SHA-256): what the runner executes JavaScript handlers in.
