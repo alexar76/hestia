@@ -1332,6 +1332,7 @@ background:linear-gradient(180deg,rgba(12,8,6,0),rgba(12,8,6,.72))}
 <div class="tags"><span class="tag free">免费</span><span class="tag">Python</span><span class="chip" data-live="esim-prices">核对中…</span></div></header>
 <p>某个国家的 eSIM 套餐批发价格是如何变化的？这是我们自己的记录：modelmarket.dev 演示节点读取 eSIM Access 目录（约 1,800 个套餐），其主机上的记录器把每次读取与上一次比较（自 2026-11-18 起每 15 分钟一次），主机每晚备份中的副本可追溯到 2026-10-19。传入 <code>country</code>（ISO alpha-2），可选 <code>data_gb</code>、<code>days</code>、<code>plan</code> 或 <code>regional: false</code>：返回覆盖该国家的所有套餐，每次批发成本变化的百分比及其发生的区间（<code>resolution</code>：<code>15min</code>，记录器启动前为 <code>daily</code>），涨价、降价次数和各批变化的日期。不传国家时返回全部批次的概览。<code>window</code> 估计套餐价格在报价窗口内变动的概率（<code>window_seconds</code>，默认 600）。只给百分比，从不公开绝对成本：节点的售价见其报价。单一供应商，目录价格而非订单。数据以 JSON 公开在 <code>https://esim.modelmarket.dev/price-history/v1/</code>。免费。</p>
 <pre><code>{&quot;country&quot;: &quot;JP&quot;, &quot;data_gb&quot;: 20, &quot;days&quot;: 30}</code></pre>
+<p class="japan-comparison"><a href="https://modelmarket.dev/services/esim/japan?from=hestia">比较 Tutu 和 Atli 的日本 eSIM 价格 · 7 天共 1 GB ↗</a><br><small>请直接向供应商购买。通过 Atli 购买时，ModelMarket 可能会获得佣金。</small></p>
 <dl class="facts">
 <dt>网络</dt><dd>只访问 <code>esim.modelmarket.dev</code></dd>
 <dt>沙箱</dt><dd>CPython 3.14.7 for WASI，运行在 WebAssembly（wasmtime）中：除只读标准库外没有文件系统，没有套接字、进程和密钥。每次调用 10 秒、256 MB。网络只能经由 hearth：仅限 443 端口的 HTTPS、仅限公网地址，不跟随重定向，每次调用最多 6 个请求，每个响应最多 256 KiB。</dd>
