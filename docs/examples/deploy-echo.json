@@ -9,7 +9,8 @@
     "input_schema": {"type": "object"},
     "output_schema": {"type": "object"},
     "publisher_id": "local",
-    "provider_pubkey": ""
+    "provider_pubkey": "",
+    "representative_queries": ["echo my text back", "repeat this message"]
   },
   "source": {"kind": "template", "handler": ""},
   "owner_pubkey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",

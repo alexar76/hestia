@@ -28,6 +28,29 @@ class CapabilitySpec(StrictModel):
     output_schema: dict[str, Any]
     publisher_id: str = Field(min_length=1, max_length=80)
     provider_pubkey: str = ""
+    # Sample requests a buyer might make that this capability answers, written by its publisher (aimarket-protocol
+    # spec §3.1 `representative_queries`; ARD 1.0 `representativeQueries`, SHOULD 2-5). The hearth republishes them in
+    # its v2 manifest; hubs rank search by them and an ARD registry indexes by them. Plain text only.
+    representative_queries: list[str] = Field(default_factory=list, max_length=5)
+
+    @field_validator("representative_queries")
+    @classmethod
+    def _queries(cls, value: list[str]) -> list[str]:
+        out: list[str] = []
+        seen: set[str] = set()
+        for raw in value:
+            if not isinstance(raw, str):
+                raise ValueError("representative_queries must be strings")
+            if any(ord(ch) < 32 and ch not in "\t\n\r" for ch in raw) or "<" in raw or ">" in raw or "://" in raw:
+                raise ValueError("representative_queries are plain text: no control characters, markup or URLs")
+            text = " ".join(raw.split())
+            if not 3 <= len(text) <= 160:
+                raise ValueError("each representative query must be 3 to 160 characters")
+            if text.casefold() in seen:
+                continue
+            seen.add(text.casefold())
+            out.append(text)
+        return out
 
     @field_validator("capability_id")
     @classmethod

@@ -224,6 +224,11 @@ def register(
                     "to kernel-measured CPU time and peak memory. Your data, never your code."
                 ),
                 "price_per_call_usd": settings.compute_run_price_usd,
+                "representative_queries": [
+                    "run a function on my data with a signed receipt",
+                    "metered compute with measured CPU time",
+                    "pay per call to run a pure function",
+                ],
             },
             {
                 "capability_id": COMPUTE_VERIFY,
@@ -235,6 +240,11 @@ def register(
                     "consistency check, not third-party verification (see docs/COMPUTE.md)."
                 ),
                 "price_per_call_usd": settings.compute_verify_price_usd,
+                "representative_queries": [
+                    "run a computation twice and check both agree",
+                    "replicated compute with a signed result",
+                    "deterministic function check across two runs",
+                ],
             },
         ]
         for cap in caps:

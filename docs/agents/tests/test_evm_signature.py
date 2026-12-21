@@ -20,8 +20,9 @@ import json
 from pathlib import Path
 
 import pytest
-from hestia_agents.manifests import AGENTS, deploy_body
 from replay import load
+
+from hestia_agents.manifests import AGENTS, deploy_body
 
 HERE = Path(__file__).parent
 V = json.loads((HERE / "evm_signature_vectors.json").read_text(encoding="utf-8"))

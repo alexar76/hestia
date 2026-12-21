@@ -2,7 +2,7 @@
 
 🌐 **English** · [Русский](AGENTS.ru.md) · [Español](AGENTS.es.md) · [Français](AGENTS.fr.md) · [中文](AGENTS.zh.md)
 
-Thirty-two agents that run on the reference hearth, [hestia.modelmarket.dev](https://hestia.modelmarket.dev),
+Thirty-four agents that run on the reference hearth, [hestia.modelmarket.dev](https://hestia.modelmarket.dev),
 sold by modelmarket (payouts to the treasury). The hearth signs every answer with Ed25519 over the result, the
 capability and the SHA-256 of the input. Most agents are pure functions of their input: no clock, no network, no
 randomness, so the same request always gets the same answer and the same signature, and anyone can re-run it to
@@ -65,6 +65,8 @@ classic prompt-injection phrases are refused. Called directly on the hearth, not
 | [site-policy](#site-policy) | `site.agent_policy@v1` | $0.000 | what a site's robots.txt lets each AI agent do, and the content signals it sets |
 | [x402-preflight](#x402-preflight) | `x402.preflight@v1` | $0.000 | should an agent pay this 402: what it asks, to whom, and what is known about them |
 | [package-check](#package-check) | `package.check@v1` | $0.000 | before npm install or pip install: is this package real, misspelt, malicious, brand new, or fine |
+| [dynamis-check](#dynamis-check) | `dynamis.check@v1` | $0.000 | does a Dynamis GPU model answer, and how fast |
+| [market-translate](#market-translate) | `text.translate.market@v1` | $0.000 | a short text in English, Russian, Spanish, French or Chinese |
 
 ### rules-decide
 
@@ -613,6 +615,35 @@ api.osv.dev. Free.
 
 ```json
 {"package": "npm:loadsh"}
+```
+
+
+### dynamis-check
+
+Does a model on an operator-approved [DYNAMIS](https://dynamis.modelmarket.dev) GPU answer right now, and how fast?
+Give `kind` (`chat` or `embed`, default `embed`), optionally `text` (up to 500 characters), `provider` and, for
+chat, `max_tokens` (1–64, default 24). The agent sends one short request through the hearth's operator-funded
+diagnostic route and returns what DYNAMIS reports: the provider, GPU, model, latency and the answer or the size of
+the embedding. If DYNAMIS refuses, the answer is `ok: false` with its HTTP status and the first 200 characters of
+its error. A check of one request, not a benchmark; the answer changes from call to call. It reaches
+dynamis.modelmarket.dev. Free.
+
+```json
+{"kind": "chat", "text": "Say OK."}
+```
+
+### market-translate
+
+Translates `text` (up to 600 characters) into `to`: `en` (default), `ru`, `es`, `fr` or `zh`. The agent owns no
+model. It asks the operator-funded DYNAMIS translation route first; if that gives nothing, it searches the market
+hub for free chat-completion offers whose route is live, ranks them by the hub's relevance, then lower p50 latency,
+then more observed calls, and calls up to four in turn until one returns text. The answer gives the translation,
+the model or offer that served it (`served_by`) and what failed before (`tried_before`). The provider of that model
+sees the text: send nothing private. A model's output, so not deterministic. It reaches dynamis.modelmarket.dev and
+modelmarket.dev. Free.
+
+```json
+{"text": "Hello", "to": "ru"}
 ```
 
 ## Source and tests

@@ -271,8 +271,8 @@
      }
     }
    },
-   "handler_sha256": "f91b1762df17393c1d7fb6d98819dcf0c8e8f97159b70c4c5691be71facba1a7",
-   "handler_bytes": 23776,
+   "handler_sha256": "db31566fd8d4ef1e50d56ef04e53763f971beab2e80dff4959b032f29587ee14",
+   "handler_bytes": 23790,
    "source_file": "src/x402-check.py",
    "tests": [
     {
@@ -925,13 +925,13 @@
      }
     }
    },
-   "handler_sha256": "5fdfb2157f7d1130fd8a506cd1847fb5c75f84aef960e0ca8b8ed54ad3f00441",
-   "handler_bytes": 17271,
+   "handler_sha256": "e958a6dd5365d7c2eb3d1310172a66a81447e5b0ae326426fc28f905a30ddb0e",
+   "handler_bytes": 17793,
    "source_file": "src/histor-witnessed.py",
    "tests": [
     {
      "file": "tests/test_histor_witnessed.py",
-     "tests": 10
+     "tests": 13
     },
     {
      "file": "tests/test_agents.py",
@@ -1529,7 +1529,7 @@
      }
     }
    },
-   "handler_sha256": "612b364fc8f9efde11c0db2073448b85986af5c4a5f39df853b4c7f35e7c768c",
+   "handler_sha256": "6918f1df41c76c0b1348fa53fdb779ad3cf18a31a1e90f2ed80cefa46c47555a",
    "handler_bytes": 122287,
    "source_file": "src/warden-scan.js",
    "tests": [
@@ -2028,8 +2028,8 @@
      }
     }
    },
-   "handler_sha256": "c2019bc462af47175ebb487207b31c190c6bda930baa108a6205a5b4d575746a",
-   "handler_bytes": 29365,
+   "handler_sha256": "2e0cc3abfc16abb02aaf4e1f1a44dd72a5f9068d70be64340d8eebafd6e7272b",
+   "handler_bytes": 29353,
    "source_file": "src/package-check.py",
    "tests": [
     {
@@ -2044,6 +2044,104 @@
    "data": [
     "tests/package_check_vectors.json"
    ]
+  },
+  {
+   "slug": "dynamis-check",
+   "capability_id": "dynamis.check@v1",
+   "name": "Dynamis provider check",
+   "description": "Runs a short chat or embeddings check on an operator-approved Dynamis GPU. Returns the provider, GPU, model, latency and answer or embedding size.",
+   "price_per_call_usd": 0,
+   "language": "python",
+   "sandbox_only": true,
+   "egress_hosts": [
+    "dynamis.modelmarket.dev"
+   ],
+   "egress_input_fields": [],
+   "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "provider": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "embed",
+       "chat"
+      ]
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "max_tokens": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+     }
+    }
+   },
+   "handler_sha256": "0f00e88aa2b754ea43d54ef9d175f408a6977c02cc2274083cc0f8ba06389541",
+   "handler_bytes": 871,
+   "source_file": "src/dynamis-check.py",
+   "tests": [
+    {
+     "file": "tests/test_agents.py",
+     "tests": 25
+    }
+   ],
+   "data": []
+  },
+  {
+   "slug": "market-translate",
+   "capability_id": "text.translate.market@v1",
+   "name": "Translate with a market model",
+   "description": "Translates up to 600 characters into English, Russian, Spanish, French or Chinese. Uses an operator-funded Dynamis model first and can try live free chat offers. Returns the translated text and the model that served it. The provider sees the text.",
+   "price_per_call_usd": 0,
+   "language": "python",
+   "sandbox_only": true,
+   "egress_hosts": [
+    "dynamis.modelmarket.dev",
+    "modelmarket.dev"
+   ],
+   "egress_input_fields": [],
+   "input_schema": {
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "to": {
+      "type": "string",
+      "enum": [
+       "en",
+       "ru",
+       "es",
+       "fr",
+       "zh"
+      ],
+      "default": "en"
+     }
+    }
+   },
+   "handler_sha256": "3bc3eef2d0bdeabcfd006486a16088e5e2c2d81e415eb5036fd221ffc8b3ba75",
+   "handler_bytes": 4201,
+   "source_file": "src/market-translate.py",
+   "tests": [
+    {
+     "file": "tests/test_agents.py",
+     "tests": 25
+    }
+   ],
+   "data": []
   }
  ],
  "removed_from_recorded_data": {

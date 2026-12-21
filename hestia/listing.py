@@ -209,6 +209,8 @@ def review(capability: dict[str, Any], *, others: list[dict[str, Any]]) -> tuple
         "capability_id": str(capability.get("capability_id") or ""),
         "input_schema": "\n".join(_strings(capability.get("input_schema"))),
         "output_schema": "\n".join(_strings(capability.get("output_schema"))),
+        # Sample requests are buyer-facing text a hub ranks by: the same rules as the description.
+        "representative_queries": "\n".join(_strings(capability.get("representative_queries"))),
     }
     for field, text in fields.items():
         for label, pattern in _RULES:
@@ -217,7 +219,7 @@ def review(capability: dict[str, Any], *, others: list[dict[str, Any]]) -> tuple
                 reasons.append(f"{field} {label}: …{text[max(0, match.start() - 30):match.end() + 30]}…")
         if any(_hidden(c) for c in text):
             reasons.append(f"{field} contains hidden characters (zero-width, bidi or tag)")
-    for field in ("name", "description"):
+    for field in ("name", "description", "representative_queries"):
         word = mixed_script_word(fields[field])
         if word:
             reasons.append(f"{field} mixes look-alike scripts in one word: {word}")

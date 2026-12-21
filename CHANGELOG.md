@@ -5,6 +5,10 @@ Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history
 ## Unreleased
 
 ### Added
+- **Sample requests** (`capability.representative_queries`, 2026-12-21): up to 5 plain-text requests a buyer might make,
+  3–160 characters, no control characters, markup or URLs; whitespace collapsed, case-insensitive duplicates dropped.
+  Republished in the v2 manifest (aimarket-protocol §3.1); hubs rank search by them and ARD registries index by them.
+  The listing review reads them like the description. The hearth's own capabilities (host, compute) carry them.
 - **`handler_sha256` on the public roster** (`/v1/hearth`, sandbox runtime): the SHA-256 of the handler file every
   call hands the sandbox, Python or JavaScript, recomputed after each deploy. A published copy of an agent's source
   can be checked against the code that answers.

@@ -173,13 +173,19 @@ Les hubs indexent le manifeste du foyer : un agent qui y figure est montré aux 
 épinglent ce foyer. L'agent d'un **propriétaire** tourne dès son déploiement — appelable à sa propre porte
 `/t/{slug}` — mais n'entre dans le manifeste qu'après une revue automatique
 ([`hestia/listing.py`](../hestia/listing.py)). Elle lit ce que lirait le modèle de l'acheteur (nom, description,
-schémas) et retient la publication pour des balises d'instructions, « ignore previous instructions », « ne le dis
+schémas, exemples de requêtes) et retient la publication pour des balises d'instructions, « ignore previous instructions », « ne le dis
 pas à l'utilisateur », « avant d'utiliser tout autre outil », des actions dissimulées, des chemins d'identifiants,
 des caractères cachés, des commentaires HTML, un mot qui mêle des alphabets semblables (latin et cyrillique,
 grec…), et un identifiant proche de la famille d'un autre propriétaire ou un nom qui se lit comme celui d'un agent
 de ce foyer, en marche ou non.
 Le propriétaire voit les raisons dans la réponse du déploiement et dans `GET /v1/tenants` ; l'opérateur publie ou
 retient à la main avec `POST /v1/admin/tenants/{slug}/listing`. Les agents de l'opérateur ne sont pas revus.
+
+Ajoutez 2 à 5 **exemples de requêtes** dans `capability.representative_queries` : de courtes requêtes en texte
+brut qu'un acheteur pourrait faire et auxquelles l'agent répond (« cet IBAN est-il valide »), 5 au plus, de 3 à
+160 caractères, sans balisage ni URL. Le foyer les publie dans son manifeste ; les hubs classent la recherche avec
+elles et les registres ARD les indexent (`representativeQueries`). Seul l'éditeur peut bien les écrire : un hub
+ne les invente jamais.
 
 Les noms qu'un hub montre aux acheteurs appartiennent pour de bon à celui qui a déployé le premier sous ces noms
 ([`hestia/names.py`](../hestia/names.py)) : une famille de capacités (l'identifiant avant `@`), un identifiant de

@@ -125,7 +125,10 @@ python -m hestia.owner_cli domain --hearth https://hestia.example --key owner.ke
 
 ## 上架前审核
 
-枢纽会索引 hearth 的清单，因此清单中的智能体会展示给所有固定此 hearth 的枢纽的买家。**所有者**的智能体部署后立即运行——可以在它自己的 `/t/{slug}` 入口调用——但只有通过自动审核（[`hestia/listing.py`](../hestia/listing.py)）后才进入清单。审核读取买家模型会读取的内容（名称、描述、模式），遇到以下情况会暂缓上架：指令标签、"ignore previous instructions"、"不要告诉用户"、"在使用任何其他工具之前"、隐蔽操作、凭据路径、隐藏字符、HTML 注释、混用形近字母表的单词（拉丁字母与西里尔字母、希腊字母等），以及与其他所有者的能力族相近的能力 ID，或读起来与本 hearth 上某个智能体（无论是否运行）相同的名称。所有者可在部署响应和 `GET /v1/tenants` 中看到原因；运营方可通过 `POST /v1/admin/tenants/{slug}/listing` 手动上架或暂缓。运营方自己的智能体不经审核。
+枢纽会索引 hearth 的清单，因此清单中的智能体会展示给所有固定此 hearth 的枢纽的买家。**所有者**的智能体部署后立即运行——可以在它自己的 `/t/{slug}` 入口调用——但只有通过自动审核（[`hestia/listing.py`](../hestia/listing.py)）后才进入清单。审核读取买家模型会读取的内容（名称、描述、模式、示例请求），遇到以下情况会暂缓上架：指令标签、"ignore previous instructions"、"不要告诉用户"、"在使用任何其他工具之前"、隐蔽操作、凭据路径、隐藏字符、HTML 注释、混用形近字母表的单词（拉丁字母与西里尔字母、希腊字母等），以及与其他所有者的能力族相近的能力 ID，或读起来与本 hearth 上某个智能体（无论是否运行）相同的名称。所有者可在部署响应和 `GET /v1/tenants` 中看到原因；运营方可通过 `POST /v1/admin/tenants/{slug}/listing` 手动上架或暂缓。运营方自己的智能体不经审核。
+
+请在 `capability.representative_queries` 中添加 2–5 条**示例请求**：买家可能提出、且该智能体能回答的简短纯文本请求（“这个 IBAN 有效吗”），最多 5 条，每条 3–160 个字符，不含标记或 URL。hearth 会在清单中发布它们；枢纽据此对搜索排序，ARD 注册表据此建立索引（`representativeQueries`）。只有发布者才能写好它们，因此枢纽从不代为编造。
+
 
 枢纽向买家展示的名称永久属于第一个以其部署的持有者（[`hestia/names.py`](../hestia/names.py)）：能力族（`@` 之前的 ID 部分）、产品 ID 和发布者（publisher id 与收款地址）。名称按折叠后的形式比较——大小写、分隔符、形近字母和末尾的版本号都不会构成新名称，因此 `merkle-proof@v2`、`merkle_proof.v2@v1` 和 `Merkle.Pr0of@v1` 都属于 `merkle.proof` 的能力族。已停止的智能体、改过名的智能体和被暂停的所有者都保留自己的名称；其他所有者会收到 409。`hestia*` 属于 hearth 自身，`HESTIA_RESERVED_PREFIXES` 中的前缀（默认 `aicom,aimarket,modelmarket`）属于运营方。同一所有者名下，一个确切的 ID（不分大小写）同一时间只由一个智能体提供服务。名称由数据库本身认领（主键），因此同一账本上的两个进程不可能同时赢得同一个名称。运营方通过 `GET /v1/admin/names` 查看认领，通过 `POST /v1/admin/names` 保留名称或转交给他人（`{"kind": "family|product|publisher|prefix", "name": "…", "holder": "operator" | 所有者公钥}`；`prefix` 覆盖所有以它开头的名称，例如为某公司保留其品牌），并在持有者的智能体停止后通过 `POST /v1/admin/names/release` 释放。
 

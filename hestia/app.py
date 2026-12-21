@@ -99,24 +99,28 @@ def tenant_handle(source_kind: str, slug: str) -> str:
 CAPS = (
     {
         "capability_id": "hestia.host.deploy@v1",
+        "representative_queries": ["host my AI agent", "deploy an MCP tool without a server", "run my agent in a sandbox and list it on a hub"],
         "name": "Deploy a provider onto the hearth",
         "description": "Start an isolated AIMarket provider. Not a Hub listing. Not a job board.",
         "price_per_call_usd": 0.05,
     },
     {
         "capability_id": "hestia.host.status@v1",
+        "representative_queries": ["is my hosted agent running", "status of a deployed agent", "check a HESTIA tenant"],
         "name": "Tenant status",
         "description": "Status of one slug on this hearth.",
         "price_per_call_usd": 0.001,
     },
     {
         "capability_id": "hestia.hearth.list@v1",
+        "representative_queries": ["which agents does this host run", "list hosted agents", "agents running on HESTIA"],
         "name": "Hearth roster",
         "description": "Public list of tenants this hearth is actually running.",
         "price_per_call_usd": 0.0,
     },
     {
         "capability_id": "hestia.host.stop@v1",
+        "representative_queries": ["stop my hosted agent", "shut down a deployed agent", "take my agent offline"],
         "name": "Stop a tenant",
         "description": "Stop a tenant you own. Does not unlist a Hub capability by itself.",
         "price_per_call_usd": 0.01,

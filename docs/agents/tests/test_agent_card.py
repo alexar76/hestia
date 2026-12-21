@@ -16,8 +16,9 @@ import json
 from pathlib import Path
 
 import pytest
-from hestia_agents.manifests import AGENTS, deploy_body
 from replay import load
+
+from hestia_agents.manifests import AGENTS, deploy_body
 
 HERE = Path(__file__).parent
 F = json.loads((HERE / "agent_card_fixtures.json").read_text(encoding="utf-8"))

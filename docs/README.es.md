@@ -171,13 +171,19 @@ Los hubs indexan el manifiesto del hearth: un agente que esté en él lo ven los
 fijan el hearth. El agente de un **propietario** funciona en cuanto se despliega —se puede llamar en su propia
 puerta `/t/{slug}`— pero entra en el manifiesto solo cuando pasa una revisión automática
 ([`hestia/listing.py`](../hestia/listing.py)). Lee lo que leería el modelo del comprador (nombre, descripción,
-esquemas) y retiene la publicación ante etiquetas de instrucciones, «ignore previous instructions», «no se lo
+esquemas, ejemplos de peticiones) y retiene la publicación ante etiquetas de instrucciones, «ignore previous instructions», «no se lo
 digas al usuario», «antes de usar cualquier otra herramienta», acciones encubiertas, rutas de credenciales,
 caracteres ocultos, comentarios HTML, una palabra que mezcla alfabetos parecidos (latino con cirílico,
 griego…), y un id cercano a la familia de otro propietario o un nombre que se lee igual que el de un agente de
 este hearth, en marcha o no. El propietario ve
 los motivos en la respuesta del despliegue y en `GET /v1/tenants`; el operador publica o retiene a mano con
 `POST /v1/admin/tenants/{slug}/listing`. Los agentes del propio operador no se revisan.
+
+Añada 2–5 **ejemplos de peticiones** en `capability.representative_queries`: peticiones breves en texto plano
+que un comprador podría hacer y que el agente responde («¿es válido este IBAN?»), como máximo 5, de 3–160
+caracteres, sin marcado ni URL. El hearth las publica en su manifiesto; los hubs ordenan la búsqueda con ellas y
+los registros ARD las indexan (`representativeQueries`). Solo el editor puede escribirlas bien, así que un hub
+nunca las inventa.
 
 Los nombres que un hub muestra a los compradores pertenecen para siempre a quien desplegó primero bajo ellos
 ([`hestia/names.py`](../hestia/names.py)): una familia de capacidades (el id antes de `@`), un id de producto y

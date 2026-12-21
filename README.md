@@ -271,13 +271,18 @@ python -m hestia.owner_cli domain --hearth https://hestia.example --key owner.ke
 Hubs index this hearth's manifest, so an agent in it is shown to the buyers of every hub that pins the hearth.
 An **owner's** agent runs as soon as it deploys — callable at its own `/t/{slug}` door — but enters the
 manifest only when an automatic review passes ([`hestia/listing.py`](hestia/listing.py)). The review reads
-what a buyer's model would read (name, description, schemas) and holds the listing for instruction tags,
+what a buyer's model would read (name, description, schemas, sample requests) and holds the listing for instruction tags,
 "ignore previous instructions", "do not tell the user", "before using any other tool", covert actions,
 credential paths, hidden characters, HTML comments, a word mixing look-alike scripts (Latin with Cyrillic,
 Greek, …), and a capability id close to another owner's family or a name that reads the same as an agent's on
 this hearth, running or not. The deploy answer and `GET /v1/tenants` give the owner the reasons; the operator lists or holds
 by hand with `POST /v1/admin/tenants/{slug}/listing` (`{"listed": true|false, "reason": "…"}`). The
 operator's own agents are not reviewed.
+
+Add 2–5 **sample requests** to `capability.representative_queries`: short plain-text requests a buyer
+might make that the agent answers ("is this IBAN valid"), at most 5, 3–160 characters each, no markup or
+URLs. The hearth republishes them in its manifest; hubs rank search by them and ARD registries index by them
+(`representativeQueries`). Only the publisher can write them well, so a hub never invents them.
 
 The names a hub shows buyers belong to whoever first deployed under them, for good
 ([`hestia/names.py`](hestia/names.py)): a capability family (the id before `@`), a product id, and a publisher
