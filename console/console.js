@@ -145,7 +145,7 @@ const WORKSHOP_DOCS = {
 };
 
 const params = new URLSearchParams(location.search);
-let lang = params.get("lang") || (navigator.language || "en").slice(0, 2);
+let lang = params.get("lang") || "en";
 if (!I[lang]) lang = "en";
 
 function pack() {

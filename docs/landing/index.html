@@ -998,7 +998,7 @@ function paintHud({ mode, phase, note, phaseLabel }){
   msgEl.textContent = note || (mode === "SIM" ? p.hud_sim : p.hud_off);
 }
 
-const start = new URLSearchParams(location.search).get("lang") || (navigator.language || "en").slice(0, 2);
+const start = new URLSearchParams(location.search).get("lang") || "en";
 apply(["en","ru","es","fr","zh"].includes(start) ? start : "en");
 document.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => apply(b.dataset.lang)));
 
