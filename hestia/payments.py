@@ -88,6 +88,15 @@ class PaymentPending(PaymentError):
     """Resubmit the same payment once its receipt is visible and confirmed."""
 
 
+class VerifierUnavailable(RuntimeError):
+    """The chain endpoint could not answer. This says nothing about the payment.
+
+    Deliberately not a PaymentError: that one is answered with a 402 and a NEW invoice, and a
+    buyer who follows x402 pays a new invoice. An endpoint that refuses a method, limits the
+    rate or lags a block behind is answered with 503 instead, and the same payment is retried.
+    """
+
+
 class MalformedTenantResponse(ValueError):
     """The provider may have executed, but its response cannot be delivered."""
 
@@ -185,9 +194,16 @@ def _rpc(url: str, method: str, params: list[Any], timeout: float) -> Any:
         timeout=timeout,
     )
     response.raise_for_status()
-    body = response.json()
+    try:
+        body = response.json()
+    except ValueError as exc:
+        raise VerifierUnavailable(f"chain rpc answered {method} with something that is not JSON") from exc
+    if not isinstance(body, dict):
+        raise VerifierUnavailable(f"chain rpc answered {method} with something that is not an object")
     if "error" in body:
-        raise PaymentError(f"chain rpc refused {method}: {body['error']}")
+        # A rate limit or a refused method, the usual shape on public endpoints: HTTP 200
+        # with a JSON-RPC error. It is the endpoint's state, not a fact about the payment.
+        raise VerifierUnavailable(f"chain rpc refused {method}: {str(body['error'])[:200]}")
     return body.get("result")
 
 
@@ -247,7 +263,7 @@ def verify_transfer(
     for url in urls:
         try:
             found = _rpc(url, "eth_getTransactionReceipt", [tx_hash], timeout)
-        except (httpx.HTTPError, PaymentError) as exc:
+        except (httpx.HTTPError, VerifierUnavailable) as exc:
             transport_error = exc
             continue
         if found:
@@ -260,7 +276,10 @@ def verify_transfer(
     if str(receipt.get("status", "")).lower() not in ("0x1", "1"):
         raise PaymentError("transaction reverted")
 
-    head = int(_rpc(used, "eth_blockNumber", [], timeout), 16)
+    try:
+        head = int(str(_rpc(used, "eth_blockNumber", [], timeout)), 16)
+    except (TypeError, ValueError) as exc:
+        raise VerifierUnavailable("chain rpc gave no block height") from exc
     mined = int(receipt.get("blockNumber", "0x0"), 16)
     confirmations = max(0, head - mined + 1)
     if confirmations < terms.min_confirmations:
@@ -274,13 +293,15 @@ def verify_transfer(
         # that answered the receipt answers this too. Fail-closed on anything
         # unreadable: a payment whose age we cannot establish is refused.
         block = _rpc(used, "eth_getBlockByNumber", [hex(mined), False], timeout)
-        raw_ts = (block or {}).get("timestamp")
+        # Still fail-closed: nothing is served. But a block this endpoint cannot show yet
+        # is not a payment that failed, so the buyer keeps the invoice and retries.
+        raw_ts = block.get("timestamp") if isinstance(block, dict) else None
         if raw_ts is None:
-            raise PaymentError("cannot establish payment age; refusing")
+            raise VerifierUnavailable("cannot establish payment age: the endpoint has no block for the receipt")
         try:
             mined_at = int(str(raw_ts), 16)
         except (TypeError, ValueError) as exc:
-            raise PaymentError("cannot establish payment age; refusing") from exc
+            raise VerifierUnavailable("cannot establish payment age: unreadable block timestamp") from exc
         # Block timestamps have whole-second precision.
         if paid_after is not None and mined_at < int(paid_after):
             raise PaymentError("payment was mined before this quote was issued")

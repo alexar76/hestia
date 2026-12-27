@@ -18,7 +18,13 @@ import httpx
 import pytest
 
 from hestia.config import Settings
-from hestia.payments import PaymentError, PaymentTerms, to_units, verify_transfer
+from hestia.payments import (
+    PaymentError,
+    PaymentTerms,
+    VerifierUnavailable,
+    to_units,
+    verify_transfer,
+)
 from hestia.store import TenantStore
 from tests.conftest import auth, client, deploy_payload
 
@@ -508,7 +514,9 @@ def test_freshness_fails_closed_when_the_block_age_is_unreadable(monkeypatch) ->
 
     monkeypatch.setattr("hestia.payments.httpx.post", _post)
     terms = PaymentTerms("base", "USDC", USDC, 6, OWNER, 4000, 0.004, 1)
-    with pytest.raises(PaymentError, match="age"):
+    # Nothing is served; and since 25 December 2026 the refusal is "the verifier cannot
+    # answer" (503, same invoice), not "the payment failed" (402 with a new invoice to pay).
+    with pytest.raises(VerifierUnavailable, match="age"):
         verify_transfer(
             rpc_url="http://rpc", tx_hash="0x" + "c" * 64, terms=terms, max_age_s=3600,
             require_nonce=NONCE,

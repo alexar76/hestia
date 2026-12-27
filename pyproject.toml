@@ -93,3 +93,9 @@ select = ["E4", "E7", "E9", "F", "I"]
 # The published agent source is pinned by its sha256 (handler_sha256 in the manifest, served
 # as-is): removing the unused `import json` would change the digest of a live handler.
 "docs/agents/src/package-check.py" = ["F401"]
+# docs/agents/tests is the published copy of hestia-agents/tests, byte for byte. Import order is
+# checked where the files are written: there `hestia_agents` is the package under test and
+# `hestia` an outside one, here it is the other way round, so the same block cannot be sorted for
+# both. Sorting the copy by hand (2026-12-09) lasted until its next refresh: on 2026-12-23
+# `ruff check .` failed on 32 of these files. Every other rule still applies to them.
+"docs/agents/tests/*" = ["I001"]

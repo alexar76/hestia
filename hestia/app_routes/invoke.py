@@ -44,6 +44,7 @@ from hestia.payments import (
     PaymentError,
     PaymentPending,
     PaymentTerms,
+    VerifierUnavailable,
     decode_tenant_json,
     is_address,
     is_nonce,
@@ -369,11 +370,13 @@ def register(
             }), None
         except PaymentError:
             return refuse("payment verification failed")
-        except httpx.HTTPError:
-            # The chain is unreachable. Serving the call would give the work away;
-            # claiming it was paid would be a lie. Refuse, and say which.
+        except (httpx.HTTPError, VerifierUnavailable):
+            # The chain is unreachable, or its endpoint refused to answer. Serving the call
+            # would give the work away; claiming it was paid would be a lie; a 402 with a
+            # new invoice would ask a buyer who has paid to pay again. Refuse, say which,
+            # and keep the invoice: the same payment is retried.
             raise HTTPException(
-                status_code=503, detail="payment verifier unavailable"
+                status_code=503, detail="payment verifier unavailable", headers={"Retry-After": "5"},
             ) from None
         if not store.claim_invoice_payment(
             nonce=nonce, tx_hash=settled["tx_hash"], slug=row.slug, chain=quoted_terms.chain,
@@ -555,8 +558,10 @@ def register(
             )
         except PaymentError:
             return "", _compute_unpaid(capability_id, "payment verification failed")
-        except httpx.HTTPError:
-            raise HTTPException(status_code=503, detail="payment verifier unavailable") from None
+        except (httpx.HTTPError, VerifierUnavailable):
+            raise HTTPException(
+                status_code=503, detail="payment verifier unavailable", headers={"Retry-After": "5"},
+            ) from None
         # One claim per payment: an authorization is its own payment (a bundle of them in
         # one transaction is several).
         claim_key = f"{settled['tx_hash']}:{bound_to}"

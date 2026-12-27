@@ -4,6 +4,22 @@ Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history
 
 ## Unreleased
 
+### Fixed (2026-12-25)
+- **A chain endpoint that cannot answer no longer costs a paid buyer a second payment.** A JSON-RPC error with HTTP
+  200 (a rate limit or a refused method, the usual shape on public endpoints), a missing block height, or a block the
+  endpoint could not show yet was raised as a payment error, and a payment error is answered with 402 and a NEW
+  invoice: a client that follows x402 pays the new nonce, two transfers to the tenant's owner for one call, and the
+  hearth cannot refund. Those cases are now `VerifierUnavailable`: 503 with `Retry-After`, the invoice kept, and the
+  same payment buys the call once the endpoint answers. Nothing is served in between. Facts read from a receipt
+  (wrong amount, wrong payee, reverted, mined outside the quote) are payment errors as before.
+- **Invoices nobody paid are deleted a week after they expire.** Every 402 writes an invoice row and an unpaid call
+  costs nothing to make, so a crawler or a health probe on a priced tenant grew `tenant_invoices` without end. The
+  delete runs at most once a minute, on the way of a new invoice, and never touches an invoice with a payment or a
+  delivery. Migration 012 adds the index it reads.
+- **The paid door has one spelling.** `/t/<slug>/Invoke` passed the payment gate (it compares with `invoke` exactly)
+  and was forwarded to the tenant; an image whose router ignores letter case served it as `/invoke` without payment.
+  A case variant of `invoke` or `health` is now refused with 400. Sandboxed tenants were not affected.
+
 ### Added
 - **Sample requests** (`capability.representative_queries`, 2026-12-21): up to 5 plain-text requests a buyer might make,
   3–160 characters, no control characters, markup or URLs; whitespace collapsed, case-insensitive duplicates dropped.

@@ -23,6 +23,12 @@ QUARANTINED = "quarantined"
 LIVE = ("running", QUARANTINED)
 
 
+#: An unpaid invoice is kept this long after it expired, then deleted (prune_invoices).
+INVOICE_KEEP_S = 7 * 86400.0
+#: The delete runs at most this often, on the way of a new invoice.
+INVOICE_PRUNE_EVERY_S = 60.0
+
+
 @dataclass
 class TenantRow:
     slug: str
@@ -68,6 +74,7 @@ class TenantStore:
     def __init__(self, backend: LedgerBackend) -> None:
         self.backend = backend
         self.schema_version = apply_migrations(backend)
+        self._invoices_pruned_at = 0.0
 
     @classmethod
     def sqlite(cls, path: Path) -> TenantStore:
@@ -283,6 +290,7 @@ class TenantStore:
         """Record what a 402 promised, so settlement checks the terms the hearth
         quoted rather than the terms the caller claims."""
         now = time.time()
+        self.prune_invoices(now=now)
         row = {
             "nonce": nonce.lower(),
             "slug": slug,
@@ -309,6 +317,30 @@ class TenantStore:
             ),
         )
         return row
+
+    def prune_invoices(self, *, now: float | None = None, keep_s: float | None = None,
+                       every_s: float = INVOICE_PRUNE_EVERY_S) -> int:
+        """Delete invoices nobody paid, long after they expired. Returns how many went.
+
+        Every 402 writes an invoice row, and an unpaid call is free to make, so a crawler or a
+        health probe on a priced tenant grew the table without end. An invoice that was paid
+        (it has a delivery row or a transaction) is never deleted. An unpaid one stays for
+        ``keep_s`` after its expiry: a payment mined before the expiry can still be redeemed
+        in that time.
+        """
+        now = time.time() if now is None else now
+        if now - self._invoices_pruned_at < every_s:
+            return 0
+        self._invoices_pruned_at = now
+        keep = INVOICE_KEEP_S if keep_s is None else keep_s
+        before = self.backend.execute("SELECT COUNT(*) AS n FROM tenant_invoices")
+        self.backend.execute_write(
+            "DELETE FROM tenant_invoices WHERE consumed_at = 0 AND tx_hash = '' AND expires_at < ? "
+            "AND nonce NOT IN (SELECT nonce FROM tenant_payment_deliveries)",
+            (now - keep,),
+        )
+        after = self.backend.execute("SELECT COUNT(*) AS n FROM tenant_invoices")
+        return int(before[0]["n"]) - int(after[0]["n"])
 
     def invoice(self, nonce: str) -> dict[str, Any] | None:
         rows = self.backend.execute(

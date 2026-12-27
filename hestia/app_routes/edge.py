@@ -42,6 +42,11 @@ def canonical_edge_path(path: str, raw_path: bytes) -> str:
         or any(segment in ("", ".", "..") for segment in segments)
     ):
         raise HTTPException(status_code=400, detail="ambiguous tenant path")
+    # The paid door is the exact path "invoke". A tenant image whose router ignores letter
+    # case (Express and ASP.NET do by default) served "Invoke" as its /invoke, and the
+    # payment gate, comparing exactly, let that request through unpaid.
+    if len(segments) == 1 and segments[0] not in ("invoke", "health") and segments[0].lower() in ("invoke", "health"):
+        raise HTTPException(status_code=400, detail="ambiguous tenant path")
     return path
 
 

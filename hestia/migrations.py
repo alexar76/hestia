@@ -230,6 +230,12 @@ MIGRATION_011_PAYMENT_DELIVERIES: tuple[str, ...] = (
     """.strip(),
 )
 
+# Unpaid invoices are deleted a week after they expire (store.prune_invoices); the delete
+# finds them by this index instead of reading the table.
+MIGRATION_012_INVOICE_EXPIRY: tuple[str, ...] = (
+    "CREATE INDEX tenant_invoices_unpaid_expiry ON tenant_invoices (consumed_at, expires_at)",
+)
+
 # (version, name, statements). statements have no IF NOT EXISTS on product tables.
 # statements is a tuple for every backend, or a dict keyed by backend_type.
 MIGRATIONS: list[tuple[int, str, tuple[str, ...] | dict[str, tuple[str, ...]]]] = [
@@ -244,6 +250,7 @@ MIGRATIONS: list[tuple[int, str, tuple[str, ...] | dict[str, tuple[str, ...]]]] 
     (9, "009_owner_admission", MIGRATION_009_OWNER_ADMISSION),
     (10, "010_open_code_right", MIGRATION_010_OPEN_CODE_RIGHT),
     (11, "011_payment_deliveries", MIGRATION_011_PAYMENT_DELIVERIES),
+    (12, "012_invoice_expiry", MIGRATION_012_INVOICE_EXPIRY),
 ]
 
 
