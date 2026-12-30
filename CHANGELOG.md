@@ -2,9 +2,9 @@
 
 Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history.
 
-## Unreleased
+## 0.3.0 — 2026-12-27
 
-### Fixed (2026-12-25)
+### Fixed
 - **A chain endpoint that cannot answer no longer costs a paid buyer a second payment.** A JSON-RPC error with HTTP
   200 (a rate limit or a refused method, the usual shape on public endpoints), a missing block height, or a block the
   endpoint could not show yet was raised as a payment error, and a payment error is answered with 402 and a NEW
@@ -19,8 +19,26 @@ Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history
 - **The paid door has one spelling.** `/t/<slug>/Invoke` passed the payment gate (it compares with `invoke` exactly)
   and was forwarded to the tenant; an image whose router ignores letter case served it as `/invoke` without payment.
   A case variant of `invoke` or `health` is now refused with 400. Sandboxed tenants were not affected.
+- **A paying client is not left without a result.** A payment whose receipt is not visible or not confirmed yet can be
+  sent again as it is; a transfer mined inside its quote may be confirmed after the quote expires; one mined outside
+  it is refused. Each paid request is tied to its door and body, so the same payment cannot buy a different call.
+- **A spent network budget is busy, not a bad request.** A call that failed because an agent's or the hearth's budget
+  was spent answered 400, and a paid one was settled with that answer. It is now 503 with a retry time, and the same
+  payment still buys the call.
+- Error answers of the invoke routes no longer carry exception text.
 
 ### Added
+- **JavaScript agents.** A template source may say `"language": "javascript"`: one script that defines
+  `handle(payload)` runs in the same wasm runner, under the same limits, in QuickJS-ng for WASI.
+- **Hosts the caller names** (`egress_input_fields`, at most three): a host name or an `https://` URL in those input
+  fields is reachable for that one call, under every egress rule and a budget of its own. Only the operator and owners
+  the operator admitted may declare them. Every fetch round of one call gets the same `CALL_NONCE`.
+- **A pool of Base RPC endpoints** at `base-rpc.hestia.modelmarket.dev`, answered by the hearth itself, read methods
+  only: cached block-pinned reads, a rate per endpoint, and the next endpoint when one refuses. JSON-RPC calls are
+  counted one by one, a batch call by call, against budgets per agent and for the hearth.
+- **A seller is told when a priced agent is not paid** (`unpaid_reason`): the deploy answer, the roster and the owner's
+  page say so when a price is set and no payout address is.
+- `HESTIA_LOG_LEVELS`: levels per logger; the RPC pool logs at INFO by default.
 - **Sample requests** (`capability.representative_queries`, 2026-12-21): up to 5 plain-text requests a buyer might make,
   3–160 characters, no control characters, markup or URLs; whitespace collapsed, case-insensitive duplicates dropped.
   Republished in the v2 manifest (aimarket-protocol §3.1); hubs rank search by them and ARD registries index by them.

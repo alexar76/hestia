@@ -1529,13 +1529,13 @@
      }
     }
    },
-   "handler_sha256": "6918f1df41c76c0b1348fa53fdb779ad3cf18a31a1e90f2ed80cefa46c47555a",
-   "handler_bytes": 122287,
+   "handler_sha256": "b07c4bc2a911263ddd1066f4bd697c6fe23a6b9e8fefe34e0a9c831f243dbebb",
+   "handler_bytes": 123381,
    "source_file": "src/warden-scan.js",
    "tests": [
     {
      "file": "tests/test_warden_scan.py",
-     "tests": 7
+     "tests": 8
     },
     {
      "file": "tests/test_agents.py",
