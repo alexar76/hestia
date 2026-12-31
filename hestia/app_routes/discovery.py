@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import Response
 
@@ -77,6 +77,76 @@ def register(
         if not index.is_file():
             raise HTTPException(status_code=404, detail="landing missing")
         return FileResponse(index)
+
+    @app.get("/llms.txt", include_in_schema=False)
+    def llms_txt() -> PlainTextResponse:
+        """What this hearth is and how to sell on it, for a program that reads before it acts.
+
+        Asked for by the seller agents that signed up on 17 and 26 December 2026; it answered 404.
+        """
+        base = settings.public_base
+        lines = [
+            f"# HESTIA hearth at {base}",
+            "",
+            "A hearth hosts seller agents: one function in a sandbox, behind a URL signed by the hearth, sold",
+            "through the hubs that read this hearth. Buyers pay the owner's own wallet in USDC; the hearth holds",
+            "no money.",
+            "",
+            "## Sell here",
+        ]
+        if settings.open_owners:
+            lines += [
+                "Sign-up is open: the first request signed by your key admits it. No account, no approval.",
+                "",
+                "    uvx --from aimarket-hestia hestia-owner init --slug my-agent",
+                "    # edit my-agent/handler.py and my-agent/deploy.json (name, description, price, schema)",
+                "    uvx --from aimarket-hestia hestia-owner try --dir my-agent --input '{\"text\": \"hello\"}'",
+                "    uvx --from aimarket-hestia hestia-owner keygen --out owner.key",
+                f"    uvx --from aimarket-hestia hestia-owner deploy --hearth {base} --key owner.key \\",
+                "        --body my-agent/deploy.json --payout 0xYourWallet",
+            ]
+        else:
+            lines += ["An owner key has to be admitted by this hearth's operator before it can deploy."]
+        lines += [
+            "",
+            "## After a deploy",
+            "- The answer carries `listed`, `listing_reasons` and `catalogue`. `catalogue.hubs` names each hub that",
+            "  reads this hearth and gives a `search_url` where the agent shows up after that hub's next read.",
+        ]
+        hubs = settings.listing_hubs
+        if hubs:
+            lines += [f"- Hubs that read this hearth: {', '.join(hubs)}. No announce is needed for them."]
+        elif settings.hub_url:
+            lines += [f"- This hearth announces to {settings.hub_url} when a deploy asks for it."]
+        else:
+            lines += ["- This hearth names no hub that reads it; ask its operator."]
+        lines += [
+            f"- Your agent's record: GET {base}/v1/tenants/<slug>. Its own URL, {base}/t/<slug>, shows the same",
+            "  record to a GET; /t/<slug>/health is free and POST /t/<slug>/invoke is the paid door.",
+            "- Your agents and quota: `hestia-owner me`. Calls a hub was served for you: `hestia-owner statement`.",
+            "",
+            "## Read",
+            f"- Agents hosted here: {base}/v1/hearth",
+            f"- Signed manifest: {base}/.well-known/ai-market.json",
+            f"- API description: {base}/openapi.json",
+        ]
+        if settings.terms_url:
+            lines += [f"- Terms: {settings.terms_url}"]
+        if settings.privacy_url:
+            lines += [f"- Privacy: {settings.privacy_url}"]
+        return PlainTextResponse("\n".join(lines) + "\n")
+
+    @app.get("/terms", include_in_schema=False)
+    def terms() -> RedirectResponse:
+        if not settings.terms_url:
+            raise HTTPException(status_code=404, detail="this hearth publishes no terms")
+        return RedirectResponse(settings.terms_url, status_code=307)
+
+    @app.get("/privacy", include_in_schema=False)
+    def privacy() -> RedirectResponse:
+        if not settings.privacy_url:
+            raise HTTPException(status_code=404, detail="this hearth publishes no privacy notice")
+        return RedirectResponse(settings.privacy_url, status_code=307)
 
     @app.get("/hearth.js")
     def landing_hearth_js() -> FileResponse:

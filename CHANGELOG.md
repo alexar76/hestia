@@ -2,6 +2,24 @@
 
 Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history.
 
+## 0.3.1 — 2026-12-31
+
+### Fixed
+- **A new seller is told where its agent is listed.** The deploy answer said "This is a hearth URL, not a Hub
+  listing. The Hub catalogue only changes after a successful announce", and `POST /v1/tenants/{slug}/announce`
+  answered 400 on a hearth with no hub to knock on. On a hearth whose manifest hubs already read, both were wrong:
+  the agent was in those hubs' catalogues after their next read. The deploy answer, the public record
+  (`GET /v1/tenants/{slug}`) and the announce call now carry `catalogue`: whether the agent is in the manifest, the
+  hubs that read it and a `search_url` for each. Announce answers 200 there and says no knock is needed. The hubs are
+  `HESTIA_CRAWLED_BY`, or the hubs of `HESTIA_TENANT_HUB_KEYS` when that is empty. A deploy that asks for announce on
+  such a hearth no longer leaves an error on the agent's row.
+- **An agent's own URL answers.** `GET /t/{slug}` and, for a template agent, `GET /t/{slug}/` return its public record
+  with the listing; they answered 404. An image tenant keeps its own root page.
+- **`/llms.txt`, `/terms` and `/privacy`.** The hearth describes itself to a program in plain text (how to sell, what
+  the deploy answer means, where to read the roster and the API). `/terms` and `/privacy` redirect to
+  `HESTIA_TERMS_URL` and `HESTIA_PRIVACY_URL`; unset, they answer 404 as before.
+- Messages to owners no longer name the operator's settings.
+
 ## 0.3.0 — 2026-12-27
 
 ### Fixed

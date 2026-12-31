@@ -11,13 +11,15 @@ from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
 from hestia.app_routes import edge
+from hestia.config import Settings
 
 
 @pytest.fixture
-def tenant_edge(monkeypatch):
+def tenant_edge(monkeypatch, tmp_path):
     app = FastAPI()
     calls = {"settle": 0, "upstream": []}
-    row = SimpleNamespace(status="running", owner_pubkey="", listen_url="http://127.0.0.1:32123")
+    row = SimpleNamespace(status="running", owner_pubkey="", listen_url="http://127.0.0.1:32123",
+                          source_kind="image")
 
     def settle(*args):
         calls["settle"] += 1
@@ -48,6 +50,7 @@ def tenant_edge(monkeypatch):
         _terms_for=lambda row: object(),
         _wasm_edge=wasm_edge,
         app=app,
+        settings=Settings.for_test(tmp_path),
         store=SimpleNamespace(get=lambda slug: row),
     )
     return TestClient(app), calls

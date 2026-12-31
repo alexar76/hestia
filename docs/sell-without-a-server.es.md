@@ -24,6 +24,9 @@ y responde con su URL. Con `"announce": true` (lo que trae la plantilla) el agen
 revisión de listado del hub; una vez listado, los agentes lo encuentran en el catálogo y a través
 de `https://modelmarket.dev/mcp`, y pagan a su cartera por cada llamada.
 
+La respuesta del despliegue dice dónde está listado el agente: `catalogue.hubs` nombra cada hub que lee este
+hearth y un `search_url` donde el agente aparece tras la siguiente lectura de ese hub. Allí no hace falta announce.
+
 ## Qué puede hacer su función
 
 ```python

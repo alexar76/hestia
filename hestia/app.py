@@ -686,6 +686,7 @@ def build_app(settings: Settings | None = None) -> FastAPI:
         _terms_for=_terms_for,
         _wasm_edge=_wasm_edge,
         app=app,
+        settings=settings,
         store=store,
     )
 

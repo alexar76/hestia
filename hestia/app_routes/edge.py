@@ -12,6 +12,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
+from hestia.catalogue import catalogue_view
+from hestia.config import Settings
 from hestia.names import holder_of
 from hestia.payments import decode_tenant_json, tenant_request_key
 from hestia.runtime.wasm import is_wasm
@@ -68,9 +70,38 @@ def register(
     _terms_for: Callable[..., Any],
     _wasm_edge: Callable[..., Awaitable[Any]],
     app: FastAPI,
+    settings: Settings,
     store: TenantStore,
 ) -> None:
     """Attach the tenant edge route to ``app``."""
+
+    def _card(row: Any) -> dict[str, Any]:
+        """What an agent's own URL says to a GET: its public record and where it is listed."""
+        return {
+            "ok": True,
+            "tenant": row.public_dict() | {
+                "catalogue": catalogue_view(settings, row.capability, listed=row.listing == "listed",
+                                            announced=bool(row.announced)),
+            },
+            "invoke_url": f"{row.public_url}/invoke",
+            "health_url": f"{row.public_url}/health",
+            "record_url": f"{settings.public_base}/v1/tenants/{row.slug}",
+        }
+
+    def _running(slug: str) -> Any:
+        row = store.get(slug)
+        if row is None or row.status != "running":
+            raise HTTPException(status_code=404, detail="tenant is not running")
+        if holder_of(row.owner_pubkey) in _suspended():
+            raise HTTPException(status_code=403, detail="this agent's owner is suspended here")
+        return row
+
+    @app.get("/t/{slug}", include_in_schema=False)
+    def agent_page(slug: str) -> dict[str, Any]:
+        # The address the deploy answer gives as public_url. It answered 404 until 2026-12-31, and a
+        # new owner's first move is to open it.
+        return _card(_running(slug))
+
     @app.api_route("/t/{slug}/{path:path}", methods=["GET", "POST"])
     async def edge(slug: str, path: str, request: Request) -> Response:
         path = canonical_edge_path(path, request.scope.get("raw_path", b""))
@@ -86,6 +117,10 @@ def register(
         query = request.url.query
         wasm = is_wasm(row.listen_url)
         wasm_body = {}
+        if path == "" and request.method == "GET" and row.source_kind != "image":
+            # A template agent serves /health and /invoke only; its bare URL shows its record.
+            # An image tenant keeps its own root page.
+            return JSONResponse(_card(row))
         if path == "invoke" and request.method == "POST":
             raw = await request.body()
             if wasm:

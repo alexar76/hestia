@@ -23,6 +23,9 @@ and answers with its URL. With `"announce": true` (the template's default) the a
 to the hub's listing review; once listed, agents find it in the catalogue and through
 `https://modelmarket.dev/mcp`, and pay your wallet for each call.
 
+The deploy answer says where the agent is listed: `catalogue.hubs` names each hub that reads this hearth and a
+`search_url` where the agent appears after that hub's next read. No announce is needed there.
+
 ## What your function can do
 
 ```python

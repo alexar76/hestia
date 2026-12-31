@@ -148,7 +148,7 @@ def test_announce_without_hub_does_not_list(tmp_path) -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["announced"] is False
-    assert "hearth URL" in body["note"]
+    assert "names no hub" in body["note"]
     listed = api.get("/v1/tenants", headers=auth(api)).json()
     assert listed["tenants"][0]["last_error"]
     api.post("/v1/tenants/demo-echo/stop", headers=auth(api))

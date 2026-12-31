@@ -46,6 +46,12 @@ services:
       # Name prefixes no owner may deploy under (empty: aicom,aimarket,modelmarket; hestia always).
       HESTIA_RESERVED_PREFIXES: "${HESTIA_RESERVED_PREFIXES:-}"
       HESTIA_TENANT_HUB_KEYS: "${HESTIA_TENANT_HUB_KEYS:-}"
+      # The hubs that read this hearth's manifest, named to a new seller as the places where its agent
+      # is listed. Empty: the hubs of HESTIA_TENANT_HUB_KEYS.
+      HESTIA_CRAWLED_BY: "${HESTIA_CRAWLED_BY:-}"
+      # Where /terms and /privacy send a reader. Empty: both answer 404.
+      HESTIA_TERMS_URL: "${HESTIA_TERMS_URL:-}"
+      HESTIA_PRIVACY_URL: "${HESTIA_PRIVACY_URL:-}"
       # Wall-clock budget for one invoke, enforced inside each agent process.
       HESTIA_TENANT_CALL_TIMEOUT_S: "${HESTIA_TENANT_CALL_TIMEOUT_S:-10}"
       # Address-space ceiling per agent process (MiB). 0 disables it.

@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
+from hestia.catalogue import catalogue_view
 from hestia.config import Settings
 from hestia.egress import DYNAMIS_HELPERS
 from hestia.hub import AnnounceError
@@ -92,7 +93,13 @@ def register(
         # outside the lock, and only records success if the tenant still runs.
         if body.announce or settings.auto_announce:
             if not settings.hub_url:
-                store.record_error(body.slug, "announce requested but HESTIA_HUB_URL is empty")
+                # Nothing to knock on. Where hubs already read this hearth's manifest that is the normal
+                # case and not an error (the seller template asks for announce by default); only a hearth
+                # no hub is known to read leaves a line for the owner.
+                if not settings.listing_hubs:
+                    store.record_error(body.slug, "announce requested, but this hearth has no hub to announce to")
+                    logger.warning("deploy %s asked for announce: set HESTIA_HUB_URL, or HESTIA_CRAWLED_BY "
+                                   "when hubs already read this hearth", body.slug)
             else:
                 try:
                     result["announce"] = hub_announce(
@@ -101,6 +108,12 @@ def register(
                     result["announced"] = store.mark_announced(body.slug)
                 except AnnounceError as exc:
                     store.record_error(body.slug, str(exc))
+        if result.get("announced"):
+            row = store.get(body.slug)
+            if row is not None:
+                result["catalogue"] = catalogue_view(settings, row.capability, listed=bool(result.get("listed")),
+                                                     announced=True)
+                result["note"] = result["catalogue"]["note"]
         return result
 
     def _admit_owner_deploy(body: DeployRequest, principal: Principal) -> DeployRequest:
@@ -379,10 +392,9 @@ def register(
             "announce": None,
             "listed": listing == LISTED,
             "listing_reasons": listing_reasons,
-            "note": (
-                "This is a hearth URL, not a Hub listing. "
-                "The Hub catalogue only changes after a successful announce."
-            ),
+            # Where the agent can be found now, and what (if anything) is left to do.
+            "catalogue": (view := catalogue_view(settings, tenant.capability, listed=listing == LISTED)),
+            "note": view["note"],
         }
 
     @app.get("/v1/tenants")
@@ -407,7 +419,11 @@ def register(
         row = store.get(slug)
         if row is None:
             raise HTTPException(status_code=404, detail="unknown slug")
-        return {"ok": True, "tenant": row.public_dict() | {"status": row.status, "note": row.note}}
+        return {"ok": True, "tenant": row.public_dict() | {
+            "status": row.status, "note": row.note,
+            "catalogue": catalogue_view(settings, row.capability, listed=row.listing == LISTED,
+                                        announced=bool(row.announced)),
+        }}
 
     @app.post("/v1/tenants/{slug}/stop")
     async def stop_tenant(slug: str, request: Request) -> dict[str, Any]:
@@ -451,7 +467,15 @@ def register(
             raise HTTPException(status_code=404, detail="running tenant required")
         _require_owner_of(principal, row)
         if not settings.hub_url:
-            raise HTTPException(status_code=400, detail="HESTIA_HUB_URL is empty")
+            view = catalogue_view(settings, row.capability, listed=row.listing == LISTED)
+            if view["hubs"]:
+                # No knock to make: these hubs read the manifest themselves. The call succeeds and says so,
+                # so a program that follows the seller guide step by step does not stop on an error.
+                return {"ok": True, "announced": False, "announce": None,
+                        "already_listed": view["in_manifest"], "catalogue": view, "note": view["note"]}
+            raise HTTPException(status_code=400, detail=(
+                "this hearth has no hub to announce to; the agent is served from "
+                f"{view['manifest_url']} and the hearth's operator can tell you which hubs read it"))
         try:
             body = hub_announce(hub_url=settings.hub_url, hearth_url=settings.public_base)
         except AnnounceError as exc:

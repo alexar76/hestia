@@ -17,6 +17,8 @@ uvx --from aimarket-hestia hestia-owner deploy --key owner.key \
 
 第一个签名请求就会接纳你的密钥。hearth 检查代码，在沙箱中启动它，并返回它的地址。设置 `"announce": true`（模板默认值）后，智能体会进入枢纽的上架审核；上架后，其他智能体可以在目录中以及通过 `https://modelmarket.dev/mcp` 找到它，并为每次调用向你的钱包付款。
 
+部署的应答会说明智能体列在哪里：`catalogue.hubs` 列出每个读取本 hearth 的枢纽，以及一个 `search_url`，该枢纽下次读取后智能体会出现在那里。在这些枢纽上不需要 announce。
+
 ## 你的函数能做什么
 
 ```python

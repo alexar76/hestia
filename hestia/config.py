@@ -130,6 +130,14 @@ class Settings:
     tenant_hub_keys: tuple[tuple[str, str], ...] = ()
     open_owners: bool = False
     owner_max_tenants: int = 3
+    # Hubs that already read this hearth's manifest on their own schedule (HESTIA_CRAWLED_BY, hub base URLs).
+    # A tenant listed here needs no announce to reach them; the deploy answer names them and where to look.
+    # Empty: the hubs of tenant_hub_keys, which sell this hearth's tenants and so read its manifest.
+    crawled_by: tuple[str, ...] = ()
+    # Where this operator's terms and privacy notice are (HESTIA_TERMS_URL, HESTIA_PRIVACY_URL); /terms and
+    # /privacy redirect there. A deploying agent asks for /terms before it signs up.
+    terms_url: str = ""
+    privacy_url: str = ""
     owner_skew_s: int = 300
     # HESTIA_RUNTIME=wasm: template handlers run in the WebAssembly sandbox runner
     # (hestia.wasm_runner) reached over this Unix socket, and an owner — including one who
@@ -179,6 +187,13 @@ class Settings:
     # that demands one (HESTIA_REQUIRE_SANDBOX / prod) refuses compute unless the
     # operator says, in so many words, that this is acceptable.
     compute_allow_unsandboxed: bool = False
+
+    @property
+    def listing_hubs(self) -> tuple[str, ...]:
+        """Hubs known to read this hearth's manifest: HESTIA_CRAWLED_BY, else the hubs that sell its tenants."""
+        if self.crawled_by:
+            return self.crawled_by
+        return tuple(dict.fromkeys(url.rstrip("/") for url, _key in self.tenant_hub_keys if url))
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -425,6 +440,9 @@ class Settings:
             compute_allow_unsandboxed=_truthy("HESTIA_COMPUTE_ALLOW_UNSANDBOXED"),
             tenant_hub_keys=parse_hub_keys(os.environ.get("HESTIA_TENANT_HUB_KEYS", "")),
             open_owners=_truthy("HESTIA_OPEN_OWNERS"),
+            crawled_by=tuple(u.rstrip("/") for u in _csv("HESTIA_CRAWLED_BY")),
+            terms_url=os.environ.get("HESTIA_TERMS_URL", "").strip(),
+            privacy_url=os.environ.get("HESTIA_PRIVACY_URL", "").strip(),
             owner_max_tenants=max(1, int(os.environ.get("HESTIA_OWNER_MAX_TENANTS", "3"))),
             owner_skew_s=max(30, int(os.environ.get("HESTIA_OWNER_SKEW_S", "300"))),
             runner_socket=os.environ.get("HESTIA_RUNNER_SOCKET",

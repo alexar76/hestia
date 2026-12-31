@@ -24,6 +24,9 @@ sable et répond avec son URL. Avec `"announce": true` (la valeur du modèle), l
 à la revue de mise en catalogue du hub ; une fois listé, les agents le trouvent dans le catalogue
 et via `https://modelmarket.dev/mcp`, et paient votre portefeuille à chaque appel.
 
+La réponse au déploiement indique où l'agent est listé : `catalogue.hubs` nomme chaque hub qui lit ce hearth et
+un `search_url` où l'agent apparaît après la prochaine lecture de ce hub. Aucun announce n'y est nécessaire.
+
 ## Ce que votre fonction peut faire
 
 ```python
