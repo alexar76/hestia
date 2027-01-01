@@ -52,6 +52,7 @@ from hestia.payments import (
     mint_secret,
     nonce_for_secret,
     opens,
+    payment_tx,
     tenant_request_key,
     to_units,
     verify_transfer,
@@ -407,7 +408,7 @@ def register(
             eip712_version=settings.payment_token_eip712_version,
         )
 
-    def _compute_unpaid(capability_id: str, detail: str) -> JSONResponse:
+    def _compute_unpaid(capability_id: str, detail: str, *, from_hub: bool = False) -> JSONResponse:
         """Refuse an unpaid compute call — WITHOUT minting a nonce.
 
         On the production rail the hub is the till: it mints its own nonce, the
@@ -423,7 +424,14 @@ def register(
         first used to get the call the buyer paid for.
         """
         terms = _compute_terms(capability_id)
-        if terms is None:
+        if terms is not None and from_hub and not settings.compute_direct_door:
+            # The hub's buyer has already paid. Terms quoted here would ask for a second
+            # payment, to a door that is closed.
+            return JSONResponse(
+                status_code=402,
+                content={"ok": False, "error": "payment_not_accepted", "detail": detail},
+            )
+        if terms is None or not settings.compute_direct_door:
             return JSONResponse(
                 status_code=401,
                 content={
@@ -496,9 +504,13 @@ def register(
                 content={"ok": False, "error": "invalid_api_key", "detail": "unknown X-API-Key"},
             )
         tx_hash = (headers.get("x-payment") or "").strip()
+        if presented_key:
+            tx_hash = payment_tx(tx_hash)
         terms = _compute_terms(capability_id)
         if presented_key and not (tx_hash and terms is not None):
             return "", None
+        if not presented_key and not settings.compute_direct_door:
+            return "", _compute_unpaid(capability_id, "compute is priced")
         if not tx_hash:
             return "", _compute_unpaid(capability_id, "compute is priced")
         if terms is None:
@@ -534,17 +546,18 @@ def register(
             bound_to = nonce_for_secret(secret)
         else:
             if named and not is_nonce(named):
-                return "", _compute_unpaid(capability_id, "X-Payment-Nonce is not a payment nonce")
+                return "", _compute_unpaid(capability_id, "X-Payment-Nonce is not a payment nonce", from_hub=True)
             if secret and not is_secret(secret):
-                return "", _compute_unpaid(capability_id, "X-Payment-Secret is not a payment secret")
+                return "", _compute_unpaid(capability_id, "X-Payment-Secret is not a payment secret", from_hub=True)
             if secret and not opens(secret, named or nonce_for_secret(secret)):
-                return "", _compute_unpaid(capability_id, "that payment secret does not open its nonce")
+                return "", _compute_unpaid(capability_id, "that payment secret does not open its nonce", from_hub=True)
             bound_to = named or (nonce_for_secret(secret) if secret else "")
             if not bound_to:
                 return "", _compute_unpaid(
                     capability_id,
                     "name the authorization that pays with X-Payment-Nonce: a plain "
                     "transfer cannot show who paid it, or for what",
+                    from_hub=True,
                 )
         try:
             settled = verify_transfer(
@@ -557,7 +570,8 @@ def register(
                 require_nonce=bound_to,
             )
         except PaymentError:
-            return "", _compute_unpaid(capability_id, "payment verification failed")
+            return "", _compute_unpaid(
+                capability_id, "payment verification failed", from_hub=bool(presented_key))
         except (httpx.HTTPError, VerifierUnavailable):
             raise HTTPException(
                 status_code=503, detail="payment verifier unavailable", headers={"Retry-After": "5"},
@@ -576,7 +590,8 @@ def register(
             pay_to=terms.pay_to,
         ):
             return "", _compute_unpaid(
-                capability_id, "that payment has already been spent on another call"
+                capability_id, "that payment has already been spent on another call",
+                from_hub=bool(presented_key),
             )
         return claim_key, None
 

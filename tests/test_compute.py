@@ -612,6 +612,32 @@ def test_the_hub_names_the_authorization_it_forwards_and_it_pays_once(tmp_path, 
     assert api.app.state.store.payment_count(COMPUTE_VERIFY) == 1
 
 
+def test_with_the_direct_door_closed_only_the_hub_sells_compute(tmp_path, monkeypatch) -> None:
+    """The compute address also receives the hub's other sales. The secret of such a payment
+    opens it here too, so without a hub key no payment is taken and none is asked for."""
+    api = paid_client(tmp_path, "pure", compute_hub_keys=(HUB_KEY,), compute_direct_door=False)
+    listed = {t["capability_id"]: t for t in api.get("/ai-market/v2/manifest").json()["tools"]}
+    assert listed[COMPUTE_VERIFY]["payout_address"] == listed[COMPUTE_RUN]["payout_address"] == COMPUTE_WALLET
+    assert api.get("/v1/compute").json()["payout_address"] == ""
+    hub_invoice = nonce_for_secret(SECRET)
+    fake_rpc_logs(monkeypatch, [auth_used(BUYER, hub_invoice), transfer(BUYER, COMPUTE_WALLET, 2500)])
+    tx = "0x" + "c" * 64
+    for headers in ({}, direct(tx)):
+        res = call(api, COMPUTE_VERIFY, "pure", {}, headers=headers)
+        assert res.status_code == 401 and res.json()["error"] == "hub_key_required"
+        assert COMPUTE_WALLET.lower() not in res.text.lower()
+    assert api.app.state.store.payment_count(COMPUTE_VERIFY) == 0
+    forwarded = {"X-API-Key": HUB_KEY, "X-Payment": tx, "X-Payment-Nonce": hub_invoice}
+    assert call(api, COMPUTE_VERIFY, "pure", {}, headers=forwarded).json()["ok"] is True
+    assert api.app.state.store.payment_count(COMPUTE_VERIFY) == 1
+    # Spent, unnamed or unverifiable: refused without terms that would ask for a second payment.
+    for refused in (forwarded, {"X-API-Key": HUB_KEY, "X-Payment": tx},
+                    {**forwarded, "X-Payment-Nonce": nonce_for_secret("0x" + hashlib.sha256(b"other").hexdigest())}):
+        res = call(api, COMPUTE_VERIFY, "pure", {}, headers=refused)
+        assert res.status_code == 402 and set(res.json()) == {"ok", "error", "detail"}, res.text
+    assert call(api, COMPUTE_VERIFY, "pure", {}).json()["ok"] is True  # the hub's credits, as before
+
+
 @pytest.mark.parametrize("secret, why", [
     ("0x" + "00" * 32, "guessable"),
     ("0x" + "0123456789abcdef" * 4, "guessable"),
@@ -657,6 +683,23 @@ def test_a_transfer_forwarded_with_the_hub_key_is_claimed(tmp_path, monkeypatch)
     assert again.status_code == 402
     # The key on its own is still the hub's credits door.
     assert call(api, COMPUTE_VERIFY, "pure", {"n": 1}).json()["ok"] is True
+    assert api.app.state.store.payment_count(COMPUTE_VERIFY) == 1
+
+
+@pytest.mark.parametrize("packed", [True, False])
+@pytest.mark.parametrize("shape", [lambda tx: {"txHash": tx}, lambda tx: {"payload": {"tx_hash": tx}}, lambda tx: {"extra": {"txHash": tx}}])
+def test_a_payment_the_hub_forwards_as_an_x402_object_is_read(tmp_path, monkeypatch, shape, packed) -> None:
+    api = paid_client(tmp_path, "pure", compute_hub_keys=(HUB_KEY,))
+    hub_invoice = nonce_for_secret(SECRET)
+    fake_rpc_logs(monkeypatch, [auth_used(BUYER, hub_invoice), transfer(BUYER, COMPUTE_WALLET, 2500)])
+    body = json.dumps({"x402Version": 1, "scheme": "exact", **shape("0x" + "a" * 64)})
+    sent = {"X-API-Key": HUB_KEY, "X-Payment-Nonce": hub_invoice,
+            "X-Payment": base64.b64encode(body.encode()).decode() if packed else body}
+    assert call(api, COMPUTE_VERIFY, "pure", {}, headers=sent).json()["ok"] is True
+    # The same transaction as a bare hash is the same payment: spent.
+    assert call(api, COMPUTE_VERIFY, "pure", {}, headers={**sent, "X-Payment": "0x" + "a" * 64}).status_code == 402
+    for junk in ("{", "[]", "bm90IGpzb24", json.dumps({"txHash": 5}), "[" * 5000):
+        assert call(api, COMPUTE_VERIFY, "pure", {}, headers={**sent, "X-Payment": junk}).status_code == 402
     assert api.app.state.store.payment_count(COMPUTE_VERIFY) == 1
 
 
@@ -821,6 +864,8 @@ def test_the_compute_catalogue_is_signed_and_names_each_digest(tmp_path) -> None
         ({"compute_payout_address": "0xnope"}, "0x EVM address"),
         ({"compute_payout_address": COMPUTE_WALLET}, "HESTIA_PAYMENT_RPC_URL"),
         ({"compute_hub_keys": ("short",)}, "at least 24"),
+        ({"compute_hub_keys": (), "compute_payout_address": COMPUTE_WALLET, "payment_rpc_url": "http://rpc.invalid",
+          "compute_direct_door": False}, "HESTIA_COMPUTE_DIRECT_DOOR"),
         ({"compute_functions": ("Not A Slug",)}, "HESTIA_COMPUTE_FUNCTIONS"),
         ({"require_sandbox": True}, "HESTIA_COMPUTE_ALLOW_UNSANDBOXED"),
         ({"compute_max_concurrent": 1}, "at least 2"),
@@ -855,6 +900,9 @@ def test_compute_env_is_parsed(monkeypatch, tmp_path) -> None:
     assert settings.compute_wall_ms == 2500
     assert settings.compute_payout_address == COMPUTE_WALLET
     assert settings.compute_verify_price_usd == 0.0025
+    assert settings.compute_direct_door is True
+    monkeypatch.setenv("HESTIA_COMPUTE_DIRECT_DOOR", "0")
+    assert Settings.from_env().compute_direct_door is False
 
 
 # ------------------------------------------------------ admission + worker

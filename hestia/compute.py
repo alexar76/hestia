@@ -154,6 +154,11 @@ def settings_problem(settings: Any) -> str:
             "HESTIA_COMPUTE_ENABLED=1 needs a way to be paid: HESTIA_COMPUTE_PAYOUT_ADDRESS "
             "(+ HESTIA_PAYMENT_RPC_URL) and/or HESTIA_COMPUTE_HUB_KEYS"
         )
+    if not settings.compute_direct_door and not settings.compute_hub_keys:
+        return (
+            "HESTIA_COMPUTE_DIRECT_DOOR=0 leaves the hub as the only seller and needs "
+            "HESTIA_COMPUTE_HUB_KEYS"
+        )
     if any(len(key) < 24 for key in settings.compute_hub_keys):
         return "every HESTIA_COMPUTE_HUB_KEYS entry must be at least 24 characters"
     for slug in settings.compute_functions:

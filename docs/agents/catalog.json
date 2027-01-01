@@ -606,8 +606,8 @@
      }
     }
    },
-   "handler_sha256": "669670778e4be07d2fb5615ce578fbbc556459b1c052f78e0d951425e154ad6c",
-   "handler_bytes": 11757,
+   "handler_sha256": "e90745e743d96e6f070a97435a2966b4dd6454dea0eb53c058608c97cbecb4f8",
+   "handler_bytes": 11846,
    "source_file": "src/confusables.py",
    "tests": [
     {

@@ -4,7 +4,19 @@ Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history
 
 ## Unreleased
 
+### Added
+- **`HESTIA_COMPUTE_DIRECT_DOOR=0`: compute sold through the hub only.** The manifest names `HESTIA_COMPUTE_PAYOUT_ADDRESS`,
+  so a hub can offer compute to a buyer who pays from a wallet; a call without the hub's key is answered `401`. With the
+  door open, an address that also receives other payments let one payment buy twice: at the hub, and here with the same
+  secret. A forwarded payment that does not verify is answered without payment terms, so nobody is asked to pay again.
+
+### Fixed
+- **Compute reads a payment a hub forwards as an x402 object.** A hub accepts a transaction hash or an x402 object that
+  carries one, and forwards what it got; compute read only the bare hash and refused a call the buyer had paid for.
+
 ### Changed
+- **`hestia.host.deploy`, `status` and `stop` are listed at their real price, 0.** They were listed at $0.05, $0.001 and
+  $0.01, and the host never charged for them. `deploy` and `stop` need the owner's signature, which a hub does not pass on.
 - **The hearth's own tools say what their answers always carry.** `hestia.host.deploy`, `status`, `stop`,
   `hestia.hearth.list` and the two compute tools published `{"type": "object"}` as their output schema, so any object
   matched it. Each now names its required members; the answers themselves did not change.

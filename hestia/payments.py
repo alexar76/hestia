@@ -13,6 +13,7 @@ spent on another call.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -38,6 +39,30 @@ AUTHORIZATION_USED_TOPIC = (
 _TX_HASH = re.compile(r"^0x[0-9a-fA-F]{64}$")
 _ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
 _NONCE = re.compile(r"^0x[0-9a-fA-F]{64}$")
+
+
+def payment_tx(raw: str) -> str:
+    """The transaction hash in an X-Payment value: the bare hash, or an x402 object that carries it.
+
+    A hub accepts both from its buyer and forwards what it was given. Only the hash is read
+    here: who paid, how much and for what come from the chain. A value without a hash is
+    returned as it came, and verify_transfer refuses it.
+    """
+    text = (raw or "").strip()
+    if _TX_HASH.match(text) or not text:
+        return text
+    try:
+        body = json.loads(text if text.startswith("{") else base64.b64decode(text + "=" * (-len(text) % 4)))
+    except (ValueError, RecursionError):
+        return text
+    if not isinstance(body, dict):
+        return text
+    parts = [body, *(body[k] for k in ("extra", "payload") if isinstance(body.get(k), dict))]
+    for part in parts:
+        for name in ("txHash", "tx_hash", "transaction", "settleTx"):
+            if _TX_HASH.match(str(part.get(name) or "").strip()):
+                return str(part[name]).strip()
+    return text
 
 
 def is_nonce(value: str) -> bool:

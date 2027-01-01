@@ -118,6 +118,10 @@ class Settings:
     # payment, which is what lets the hearth accept one without minting a nonce
     # of its own (a second nonce is the two-till failure of the market rail).
     compute_payout_address: str = ""
+    # May a buyer pay for compute here without a hub? Turn it off when the compute address also
+    # receives money for other things: the secret that opens a payment made at a hub would
+    # open it here as well, and one payment would buy twice. The hub then is the only seller.
+    compute_direct_door: bool = True
     # Keys a hub presents (X-API-Key) when it has already billed the buyer on its
     # credits rail. The same value sits in the hub's AIMARKET_PEER_API_KEYS.
     compute_hub_keys: tuple[str, ...] = ()
@@ -422,6 +426,7 @@ class Settings:
             ),
             compute_enabled=_truthy("HESTIA_COMPUTE_ENABLED"),
             compute_payout_address=os.environ.get("HESTIA_COMPUTE_PAYOUT_ADDRESS", "").strip(),
+            compute_direct_door=_truthy("HESTIA_COMPUTE_DIRECT_DOOR", "1"),
             compute_hub_keys=_csv("HESTIA_COMPUTE_HUB_KEYS"),
             compute_functions=tuple(s.lower() for s in _csv("HESTIA_COMPUTE_FUNCTIONS")),
             compute_cpu_ms=int(os.environ.get("HESTIA_COMPUTE_CPU_MS", "2000")),

@@ -458,7 +458,8 @@ def register(
                 for cap in _compute_caps()
             ],
             "limits": compute_limits.public(),
-            "payout_address": settings.compute_payout_address,
+            # Where to pay without a hub; empty when this host sells compute through its hub only.
+            "payout_address": settings.compute_payout_address if settings.compute_direct_door else "",
             "same_operator": True,
             **runtime_facts(),
             "functions": [fn.public() for fn in published_functions(settings, store, stub)],

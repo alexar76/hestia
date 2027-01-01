@@ -247,8 +247,9 @@ payment with its key only after settling it on the same request: it used to forw
 `X-Payment` a caller handed it (on a sandbox trial, at a zero price, with rails off), and the key
 then let a caller with nobody's secret redeem, or burn, a payment someone else had made.
 A plain transfer, with no nonce, is refused at both doors however fresh and full it is, and so
-are a secret that does not open the nonce on chain and a guessable one. Production runs hub-keys only (no payout
-address), so neither the key-less door nor a forwarded payment is live there.
+are a secret that does not open the nonce on chain and a guessable one. Production sells through
+its hub only: a payout address is set, forwarded payments are live, and `HESTIA_COMPUTE_DIRECT_DOOR=0` keeps the
+key-less door closed, because that wallet also receives other payments.
 
 ## Configuration
 
@@ -256,7 +257,8 @@ address), so neither the key-less door nor a forwarded payment is live there.
 |---|---|---|
 | `HESTIA_COMPUTE_ENABLED` | `0` | Serve the two compute capabilities |
 | `HESTIA_COMPUTE_FUNCTIONS` | empty | Comma-separated slugs of running template tenants published as functions. Explicit, because compute sells the same function at the compute price: publishing a tenant priced higher for its owner undercuts that owner |
-| `HESTIA_COMPUTE_PAYOUT_ADDRESS` | empty | Dedicated wallet for compute payments. Requires `HESTIA_PAYMENT_RPC_URL`. Send nothing else there |
+| `HESTIA_COMPUTE_PAYOUT_ADDRESS` | empty | Dedicated wallet for compute payments. Requires `HESTIA_PAYMENT_RPC_URL`. Send nothing else there, or close the direct door |
+| `HESTIA_COMPUTE_DIRECT_DOOR` | `1` | `0`: compute is sold through the hub only. A call without a hub key gets `401`, and a payment the hub forwards is checked and claimed as before. Required when the address also receives other money: the secret of a payment made at a hub would open it here too. Needs `HESTIA_COMPUTE_HUB_KEYS` |
 | `HESTIA_COMPUTE_HUB_KEYS` | empty | Comma-separated keys (24+ characters) a hub presents as `X-API-Key` |
 | `HESTIA_COMPUTE_CPU_MS` | `2000` | CPU budget per replica |
 | `HESTIA_COMPUTE_MEMORY_MB` | `256` | Address-space cap and peak-RSS budget per replica |
