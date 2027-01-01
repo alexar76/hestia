@@ -322,7 +322,8 @@ def register(
                 {
                     "product_id": PRODUCT_ID,
                     "input_schema": input_schema,
-                    "output_schema": {"type": "object"},
+                    "output_schema": {"type": "object", "required": ["output", "compute_receipt"], "properties": {
+                        "output": {"description": "what the function returned"}, "compute_receipt": {"type": "object"}}},
                     "limits": compute_limits.public(),
                     "replicas": REPLICAS[cap["capability_id"]],
                     "method": METHODS[cap["capability_id"]],
@@ -344,7 +345,6 @@ def register(
                     "publisher_id": "hestia",
                     "provider_pubkey": signer.public_key_b64,
                     "input_schema": {"type": "object"},
-                    "output_schema": {"type": "object"},
                 }
             )
         for cap in _compute_caps():

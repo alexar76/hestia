@@ -102,6 +102,8 @@ CAPS = (
         "representative_queries": ["host my AI agent", "deploy an MCP tool without a server", "run my agent in a sandbox and list it on a hub"],
         "name": "Deploy a provider onto the hearth",
         "description": "Start an isolated AIMarket provider. Not a Hub listing. Not a job board.",
+        "output_schema": {"type": "object", "required": ["ok", "slug", "status", "warnings", "public_url", "invoke_url", "announced", "listed", "note"],
+            "properties": {"ok": {"type": "boolean"}, "slug": {"type": "string"}, "status": {"type": "string"}, "warnings": {"type": "array"}, "public_url": {"type": "string"}, "invoke_url": {"type": "string"}, "announced": {"type": "boolean"}, "listed": {"type": "boolean"}, "note": {"type": "string"}, "announce": {}, "listing_reasons": {}, "catalogue": {}}},
         "price_per_call_usd": 0.05,
     },
     {
@@ -109,6 +111,8 @@ CAPS = (
         "representative_queries": ["is my hosted agent running", "status of a deployed agent", "check a HESTIA tenant"],
         "name": "Tenant status",
         "description": "Status of one slug on this hearth.",
+        "output_schema": {"type": "object", "required": ["slug", "status", "capability_id", "name", "price_per_call_usd", "public_url", "announced", "updated_at", "payout_address", "listed"],
+            "properties": {"slug": {"type": "string"}, "status": {"type": "string"}, "capability_id": {"type": "string"}, "name": {"type": "string"}, "price_per_call_usd": {"type": "number"}, "public_url": {"type": "string"}, "announced": {"type": "boolean"}, "updated_at": {}, "payout_address": {}, "listed": {"type": "boolean"}}},
         "price_per_call_usd": 0.001,
     },
     {
@@ -116,6 +120,8 @@ CAPS = (
         "representative_queries": ["which agents does this host run", "list hosted agents", "agents running on HESTIA"],
         "name": "Hearth roster",
         "description": "Public list of tenants this hearth is actually running.",
+        "output_schema": {"type": "object", "required": ["ok", "hearth", "tenants", "running"],
+            "properties": {"ok": {"type": "boolean"}, "hearth": {"type": "string"}, "tenants": {"type": "array"}, "running": {"type": "integer"}, "operator_tenants": {}, "owner_tenants": {}}},
         "price_per_call_usd": 0.0,
     },
     {
@@ -123,6 +129,8 @@ CAPS = (
         "representative_queries": ["stop my hosted agent", "shut down a deployed agent", "take my agent offline"],
         "name": "Stop a tenant",
         "description": "Stop a tenant you own. Does not unlist a Hub capability by itself.",
+        "output_schema": {"type": "object", "required": ["ok", "slug", "status"],
+            "properties": {"ok": {"type": "boolean"}, "slug": {"type": "string"}, "status": {"type": "string"}, "note": {"type": "string"}}},
         "price_per_call_usd": 0.01,
     },
 )

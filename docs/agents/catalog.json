@@ -1529,7 +1529,7 @@
      }
     }
    },
-   "handler_sha256": "b07c4bc2a911263ddd1066f4bd697c6fe23a6b9e8fefe34e0a9c831f243dbebb",
+   "handler_sha256": "040083dcec8bc04e38d5c221ad425ae95e07e01051d92fe01d5a34d75f833fd6",
    "handler_bytes": 123381,
    "source_file": "src/warden-scan.js",
    "tests": [

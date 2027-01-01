@@ -2,6 +2,13 @@
 
 Notable changes to HESTIA (`aimarket-hestia`). Earlier releases: the git history.
 
+## Unreleased
+
+### Changed
+- **The hearth's own tools say what their answers always carry.** `hestia.host.deploy`, `status`, `stop`,
+  `hestia.hearth.list` and the two compute tools published `{"type": "object"}` as their output schema, so any object
+  matched it. Each now names its required members; the answers themselves did not change.
+
 ## 0.3.1 — 2026-12-31
 
 ### Fixed
